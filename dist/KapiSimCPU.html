@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>KapiSimCPU – zobacz, jak procesor wykonuje program</title>
+  <meta name="description" content="KapiSimCPU – symulator prostego 8-bitowego komputera w przeglądarce: asembler, rejestry, flagi, pamięć i ekran krok po kroku, z zadaniami. Za darmo, bez konta. © 2026 CappySoft.pl">
+  <meta name="theme-color" content="#101a33">
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHBhdGggZmlsbD0iI2UzYTIzYyIgZD0iTTggMWgydjMwSDh6TTE1IDFoMnYzMGgtMnpNMjIgMWgydjMwaC0yek0xIDhoMzB2Mkgxek0xIDE1aDMwdjJIMXpNMSAyMmgzMHYySDF6Ii8+PHJlY3QgeD0iNCIgeT0iNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iMyIgZmlsbD0iIzEwMWEzMyIvPjxwYXRoIGZpbGw9IiNiOThhNWUiIGQ9Ik03IDE0aDExdi0yaDJ2MWg0djVoLTN2NGgtMnYtMmgtN3YyaC0ydi0ySDd6Ii8+PHBhdGggZmlsbD0iIzEwMWEzMyIgZD0iTTIxIDE0aDF2MWgtMXoiLz48L3N2Zz4K" type="image/svg+xml">
+  <style>
+:root{--bg:#0c1428;--pan:#141f3b;--pcb:#17305c;--line:#2c4478;--ink:#eaf0ff;--dim:#a3b3d6;--cu:#efb04a;--sig:#66e0e6;--ok:#8fd98a;--bad:#ff8f7d;--mono:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}a{color:var(--cu)}
+button,select,.in{background:#1d2c52;border:1px solid var(--line);border-radius:4px;padding:7px 12px;min-height:36px;cursor:pointer}button:hover{border-color:var(--cu)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+button.go{background:var(--cu);border-color:var(--cu);color:#1c1303;font-weight:700}
+.top{display:flex;align-items:center;gap:18px;padding:8px 16px;border-bottom:2px solid var(--cu);flex-wrap:wrap}
+h1{margin:0;font:400 22px/1 var(--mono);display:flex;align-items:center;gap:10px}h1 b{color:var(--cu)}#logo{width:45px;height:27px;image-rendering:pixelated}
+nav{display:flex;gap:4px}nav button{background:none;border-color:transparent}nav [aria-current]{border-color:var(--cu);color:var(--cu)}#tools{margin-left:auto;display:flex;gap:6px}
+.lab{flex:1;display:grid;grid-template-columns:minmax(290px,1fr) minmax(430px,1.45fr) 330px;gap:12px;padding:12px;align-items:start}
+.lab>section{min-width:0;display:grid;gap:10px}
+h2{font-size:16px;margin:0}h3{font-size:14px;margin:0;color:var(--cu)}p{margin:0}.dim{color:var(--dim);font-size:13.5px}.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:6px;padding:12px;display:grid;gap:8px}
+.ed{display:grid;grid-template-columns:44px 1fr;height:430px;background:#0a1020;border:1px solid var(--line);border-radius:6px;overflow:hidden;font:14px/21px var(--mono)}
+.gut{overflow:hidden;background:#0f1830;color:#7f90b8;text-align:right;padding:8px 0}.gut button{all:unset;box-sizing:border-box;display:block;width:100%;height:21px;padding-right:7px;cursor:pointer}.gut button:hover{color:var(--ink)}.gut button:focus-visible{outline:2px solid var(--sig);outline-offset:-2px}.gut .bp{background:#a5382b;color:#fff}.gut .er{color:var(--bad);font-weight:700}
+.pad{position:relative;overflow:hidden}.pad pre,.pad textarea{position:absolute;inset:0;margin:0;padding:8px;font:inherit;white-space:pre;border:0;tab-size:4}
+.pad pre{pointer-events:none;overflow:hidden}.pad textarea{background:none;color:transparent;caret-color:#fff;resize:none;overflow:auto;outline-offset:-2px;width:100%;height:100%}
+.pad pre div{height:21px;width:max-content;min-width:100%}.pad .now{background:#4d3a0d}.pad .er{text-decoration:underline wavy var(--bad)}
+.k{color:var(--cu)}.r{color:var(--sig)}.n{color:#c7e38a}.l{color:#f0a6d4}.c{color:#8293bb}
+.err{color:var(--bad)}.good{color:var(--ok)}
+.pcb{background:var(--pcb);border:2px solid var(--cu);border-radius:10px;overflow:hidden}.pcb svg{display:block;width:100%;height:auto;font-family:var(--mono)}
+.tr{fill:none;stroke:#3d64a6;stroke-width:5;stroke-linejoin:round}.tr.on{stroke:var(--sig);stroke-dasharray:9 7;animation:flow .45s linear infinite}@keyframes flow{to{stroke-dashoffset:-16}}
+.chip rect{fill:#0c1428;stroke:#50689c;stroke-width:1.5}.chip.on rect{stroke:var(--cu);stroke-width:3}.chip{cursor:pointer}.chip text{fill:var(--ink)}.chip .nm{fill:#a9bade;font-size:12px}.chip .v{font-size:19px;font-weight:700}.chip.sel rect{fill:#2a2208}
+.why{min-height:88px;align-content:start}
+.keys{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#scr{width:100%;aspect-ratio:1;image-rendering:pixelated;background:#141b26;border:10px solid #23304f;border-radius:10px;display:block}
+.out{font:700 20px/1.3 var(--mono);background:#1b1204;color:var(--cu);border-radius:4px;padding:6px 10px;min-height:38px;overflow-wrap:anywhere}
+.mem{display:grid;grid-template-columns:repeat(16,1fr);font:10.5px/17px var(--mono);text-align:center;cursor:pointer}.mem i{font-style:normal;color:#8fa1ca}.mem i.x{color:var(--ink)}.mem i.pc{background:var(--cu);color:#1c1303;font-weight:700}.mem i.sp{box-shadow:inset 0 0 0 1px #f0a6d4}.mem i.hit{background:#1c6e74;color:#fff}.mem i.sel{outline:1px solid #fff}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0;font-family:var(--mono);font-size:14px}dt{color:var(--dim)}dd{margin:0}
+.page{flex:1;width:min(1080px,100%);margin:0 auto;padding:16px;display:grid;gap:18px;align-content:start}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:8px}.grid button{text-align:left;display:grid;gap:4px;align-content:start;padding:12px}.st{color:var(--cu);letter-spacing:2px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{font-family:var(--mono);color:var(--cu);white-space:nowrap}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 16px;color:var(--dim);font-size:13px;border-top:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:52px;transform:translateX(-50%);background:var(--ink);color:#0c1428;padding:9px 16px;border-radius:4px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}#toast.on{opacity:1}
+.big .lab{grid-template-columns:minmax(260px,.6fr) 2fr}.big .right{grid-column:1/-1;grid-template-columns:260px 1fr 1fr}.big .why{font-size:21px}
+@media(max-width:1130px){.lab,.big .lab{grid-template-columns:1fr 1fr}.board{grid-column:1/-1;order:-1}.big .right{grid-column:auto;grid-template-columns:1fr}}
+@media(max-width:720px){.lab,.big .lab{grid-template-columns:minmax(0,1fr);padding:8px}.ed{height:300px;font-size:16px}.top{gap:8px;padding:8px}#tools{margin-left:0}nav button,#tools button{padding:7px 9px}.chip .v{font-size:21px}.chip .nm{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.tr.on{animation:none}}
+
+</style>
+</head>
+<body>
+  <header class="top"><h1><canvas id="logo" width="15" height="9" aria-hidden="true"></canvas>Kapi<b>SimCPU</b></h1><nav id="nav"></nav><div id="tools"></div></header>
+  <main id="lab" class="lab">
+    <section class="code" id="code"></section>
+    <section class="board" id="board"></section>
+    <section class="right" id="right"></section>
+  </main>
+  <main id="page" class="page" hidden></main>
+  <footer><span id="note"></span><span>© 2026 <a href="https://cappysoft.pl" target="_blank" rel="noopener">CappySoft.pl</a></span></footer>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script>
+/* KapiSimCPU – procesor KapiTron-8 i jego asembler. Działa w przeglądarce i w Node (testy). © 2026 CappySoft.pl, licencja MIT */
+(function (root) {
+'use strict';
+const KC = root.KC = root.KC || {};
+const REGS = ['A', 'B', 'C', 'D'];
+
+/* Rozkazy. f – postać operandów: r (rejestr), rr (dwa rejestry), ri (rejestr i liczba), rm (rejestr i [adres]), mr ([adres] i rejestr),
+   rp (rejestr i [rejestr]), pr ([rejestr] i rejestr), a (adres skoku), n (port), – (brak). c – liczba cykli. */
+const OPS = [
+  ['NOP', '-', 1, 'Nic nie robi.|Does nothing.'],
+  ['HLT', '-', 1, 'Zatrzymuje procesor.|Stops the processor.'],
+  ['MOV', 'rr', 1, 'Kopiuje drugi rejestr do pierwszego.|Copies the second register into the first.'],
+  ['LDI', 'ri', 2, 'Wpisuje liczbę do rejestru.|Puts a number into a register.'],
+  ['LD', 'rm', 3, 'Czyta bajt z pamięci do rejestru.|Reads a byte from memory into a register.'],
+  ['LD', 'rp', 2, 'Czyta bajt spod adresu z rejestru.|Reads a byte from the address held in a register.'],
+  ['ST', 'mr', 3, 'Zapisuje rejestr do pamięci.|Writes a register to memory.'],
+  ['ST', 'pr', 2, 'Zapisuje rejestr pod adres z rejestru.|Writes a register to the address held in a register.'],
+  ['ADD', 'rr', 1, 'Dodaje. Ustawia flagi Z, C, N, V.|Adds. Sets the Z, C, N and V flags.'],
+  ['ADD', 'ri', 2, 'Dodaje liczbę.|Adds a number.'],
+  ['SUB', 'rr', 1, 'Odejmuje. C=1 oznacza pożyczkę.|Subtracts. C=1 means a borrow.'],
+  ['SUB', 'ri', 2, 'Odejmuje liczbę.|Subtracts a number.'],
+  ['CMP', 'rr', 1, 'Odejmuje tylko „na próbę”: zmienia flagi, a rejestru nie.|Subtracts only to set the flags; the register stays.'],
+  ['CMP', 'ri', 2, 'Porównuje z liczbą.|Compares with a number.'],
+  ['AND', 'rr', 1, 'Iloczyn bitowy.|Bitwise AND.'],
+  ['AND', 'ri', 2, 'Iloczyn bitowy z maską.|Bitwise AND with a mask.'],
+  ['OR', 'rr', 1, 'Suma bitowa.|Bitwise OR.'],
+  ['OR', 'ri', 2, 'Suma bitowa z maską.|Bitwise OR with a mask.'],
+  ['XOR', 'rr', 1, 'Różnica symetryczna bitów.|Bitwise XOR.'],
+  ['XOR', 'ri', 2, 'XOR z maską.|XOR with a mask.'],
+  ['INC', 'r', 1, 'Zwiększa o 1.|Adds 1.'],
+  ['DEC', 'r', 1, 'Zmniejsza o 1.|Subtracts 1.'],
+  ['NOT', 'r', 1, 'Odwraca wszystkie bity.|Flips every bit.'],
+  ['SHL', 'r', 1, 'Przesuwa bity w lewo (mnoży przez 2). Wypadający bit trafia do C.|Shifts bits left (times 2). The bit that falls out goes to C.'],
+  ['SHR', 'r', 1, 'Przesuwa bity w prawo (dzieli przez 2). Wypadający bit trafia do C.|Shifts bits right (divides by 2). The bit that falls out goes to C.'],
+  ['JMP', 'a', 2, 'Skacze zawsze.|Always jumps.'],
+  ['JZ', 'a', 2, 'Skacze, gdy Z=1 (wynik był zerem).|Jumps when Z=1 (the result was zero).'],
+  ['JNZ', 'a', 2, 'Skacze, gdy Z=0.|Jumps when Z=0.'],
+  ['JC', 'a', 2, 'Skacze, gdy C=1 (przeniesienie albo pożyczka).|Jumps when C=1 (carry or borrow).'],
+  ['JNC', 'a', 2, 'Skacze, gdy C=0.|Jumps when C=0.'],
+  ['JN', 'a', 2, 'Skacze, gdy N=1 (wynik ujemny w U2).|Jumps when N=1 (negative in two’s complement).'],
+  ['IN', 'rn', 2, 'Czyta bajt z portu.|Reads a byte from a port.'],
+  ['OUT', 'nr', 2, 'Wysyła rejestr do portu.|Sends a register to a port.'],
+  ['PUSH', 'r', 2, 'Kładzie rejestr na stos.|Pushes a register onto the stack.'],
+  ['POP', 'r', 2, 'Zdejmuje bajt ze stosu do rejestru.|Pops a byte from the stack into a register.'],
+  ['CALL', 'a', 3, 'Wywołuje podprogram: adres powrotu idzie na stos.|Calls a subroutine: the return address goes on the stack.'],
+  ['RET', '-', 3, 'Wraca z podprogramu.|Returns from a subroutine.']
+].map(([m, f, c, info], code) => ({ m, f, c, info, code, size: f === '-' || f === 'r' || f === 'rr' || f === 'rp' || f === 'pr' ? (f === '-' ? 1 : 2) : f === 'a' ? 2 : 3 }));
+OPS.forEach(o => { if (o.f === 'r' || o.f === 'rr' || o.f === 'rp' || o.f === 'pr') o.size = 2; });
+KC.OPS = OPS; KC.REGS = REGS;
+KC.PORTS = { 0: 'Klawiatura / dane wejściowe|Keyboard / input data', 1: 'Piszczyk (wysokość tonu)|Beeper (pitch)', 2: 'Ekran: X|Screen: X', 3: 'Ekran: Y|Screen: Y', 4: 'Ekran: kolor piksela X,Y|Screen: colour of pixel X,Y', 5: 'Wynik (liczba na wyświetlacz)|Result (number display)' };
+KC.PALETTE = ['#141b26', '#f4efe6', '#c8553d', '#e89a4f', '#f2cf5b', '#7fb069', '#2f7469', '#5fb3c9', '#3a5ba0', '#8e6cc1', '#e07ab0', '#8a5a3b', '#b98a5e', '#6d7280', '#b8bec9', '#000000'];
+
+/* ---------- asembler ---------- */
+const num = t => {
+  t = t.trim(); let m;
+  if ((m = /^'(.)'$/.exec(t))) return m[1].charCodeAt(0);
+  if (/^-?\d+$/.test(t)) return parseInt(t, 10);
+  if (/^0x[0-9a-f]+$/i.test(t)) return parseInt(t.slice(2), 16);
+  if (/^0b[01]+$/i.test(t)) return parseInt(t.slice(2), 2);
+  if (/^\$[0-9a-f]+$/i.test(t)) return parseInt(t.slice(1), 16);
+  return null;
+};
+const kind = t => {
+  t = t.trim(); const u = t.toUpperCase();
+  if (REGS.includes(u)) return { k: 'r', v: REGS.indexOf(u) };
+  if (/^\[.*\]$/.test(t)) { const inner = t.slice(1, -1).trim(), iu = inner.toUpperCase(); return REGS.includes(iu) ? { k: 'p', v: REGS.indexOf(iu) } : { k: 'm', t: inner }; }
+  return { k: 'i', t };
+};
+KC.assemble = src => {
+  const lines = src.split('\n'), errors = [], items = [], symbols = {}, err = (ln, pl, en) => errors.push({ line: ln, msg: pl + '|' + en });
+  let addr = 0;
+  lines.forEach((raw, ln) => {
+    let s = raw.replace(/;.*$/, '').trim(); if (!s) return;
+    let m; while ((m = /^([A-Za-z_][\w]*):\s*/.exec(s))) { const l = m[1].toLowerCase(); if (REGS.includes(m[1].toUpperCase())) err(ln, `„${m[1]}” to nazwa rejestru, wybierz inną etykietę`, `"${m[1]}" is a register name, pick another label`); if (symbols[l] != null) err(ln, `Etykieta „${m[1]}” jest już użyta`, `Label "${m[1]}" is already used`); symbols[l] = addr; s = s.slice(m[0].length); }
+    if (!s) return;
+    if ((m = /^(\w+)\s+EQU\s+(.+)$/i.exec(s))) { const v = num(m[2]); if (v == null) err(ln, 'EQU wymaga liczby', 'EQU needs a number'); else symbols[m[1].toLowerCase()] = v & 255; return; }
+    const sp = s.search(/\s/), mn = (sp < 0 ? s : s.slice(0, sp)).toUpperCase(), rest = sp < 0 ? '' : s.slice(sp).trim();
+    if (mn === 'DB') {
+      const bytes = []; for (const part of rest.match(/"[^"]*"|[^,]+/g) || []) { const p = part.trim(); if (p.startsWith('"')) for (const ch of p.slice(1, -1)) bytes.push(ch.charCodeAt(0) & 255); else bytes.push({ t: p }); }
+      if (!bytes.length) err(ln, 'DB wymaga danych', 'DB needs data'); items.push({ ln, addr, db: bytes }); addr += bytes.length; return;
+    }
+    if (mn === 'ORG') { const v = num(rest); if (v == null || v > 255) err(ln, 'ORG wymaga adresu 0–255', 'ORG needs an address 0–255'); else addr = v; return; }
+    const args = rest ? rest.split(',').map(kind) : [], sig = args.map(a => a.k).join('');
+    const want = { '-': '', r: 'r', rr: 'rr', ri: 'ri', rm: 'rm', rp: 'rp', mr: 'mr', pr: 'pr', a: 'i', rn: 'ri', nr: 'ir' };
+    const cand = OPS.filter(o => o.m === mn); if (!cand.length) { err(ln, `Nieznany rozkaz „${mn}”`, `Unknown instruction "${mn}"`); return; }
+    const op = cand.find(o => want[o.f] === sig);
+    if (!op) { err(ln, `${mn}: złe argumenty. Możliwe: ${cand.map(o => form(o)).join(', ')}`, `${mn}: wrong operands. Allowed: ${cand.map(o => form(o, true)).join(', ')}`); return; }
+    items.push({ ln, addr, op, args }); addr += op.size;
+  });
+  if (addr > 256) err(lines.length - 1, 'Program nie mieści się w 256 bajtach', 'The program does not fit in 256 bytes');
+  const val = (t, ln) => { const n = num(t); if (n != null) { if (n < -128 || n > 255) err(ln, `Liczba ${t} nie mieści się w bajcie`, `Number ${t} does not fit in a byte`); return n & 255; } const s = symbols[t.toLowerCase()]; if (s == null) { err(ln, `Nie ma etykiety „${t}”`, `There is no label "${t}"`); return 0; } return s & 255; };
+  const bin = new Uint8Array(256), lineOf = new Int16Array(256).fill(-1), starts = new Set(); let code = 0;
+  for (const it of items) {
+    if (it.db) { it.db.forEach((b, i) => { bin[(it.addr + i) & 255] = typeof b === 'number' ? b : val(b.t, it.ln); lineOf[(it.addr + i) & 255] = it.ln; }); continue; }
+    const { op, args } = it, out = [op.code]; code++;
+    const r = i => args[i].v;
+    switch (op.f) {
+      case 'r': out.push(r(0) << 2); break; case 'rr': out.push(r(0) << 2 | r(1)); break;
+      case 'ri': out.push(r(0) << 2, val(args[1].t, it.ln)); break; case 'rm': out.push(r(0) << 2, val(args[1].t, it.ln)); break;
+      case 'rp': out.push(r(0) << 2 | r(1)); break; case 'mr': out.push(r(1) << 2, val(args[0].t, it.ln)); break; case 'pr': out.push(r(1) << 2 | r(0)); break;
+      case 'a': out.push(val(args[0].t, it.ln)); break; case 'rn': out.push(r(0) << 2, val(args[1].t, it.ln)); break; case 'nr': out.push(r(1) << 2, val(args[0].t, it.ln)); break;
+    }
+    out.forEach((b, i) => { bin[(it.addr + i) & 255] = b; lineOf[(it.addr + i) & 255] = it.ln; }); starts.add(it.addr);
+  }
+  errors.sort((a, b) => a.line - b.line);
+  return { ok: !errors.length, errors, bin, lineOf, starts, symbols, size: addr, count: code };
+};
+const form = (o, en) => o.m + ' ' + ({ '-': '', r: 'r', rr: 'r, r', ri: 'r, n', rm: en ? 'r, [addr]' : 'r, [adr]', rp: 'r, [r]', mr: en ? '[addr], r' : '[adr], r', pr: '[r], r', a: en ? 'label' : 'etykieta', rn: 'r, port', nr: 'port, r' })[o.f];
+KC.form = form;
+
+/* ---------- procesor ---------- */
+class Machine {
+  constructor() { this.mem = new Uint8Array(256); this.vram = new Uint8Array(1024); this.reset(); }
+  reset(bin) {
+    if (bin) this.mem.set(bin); this.r = new Uint8Array(4); this.pc = 0; this.sp = 0xff; this.f = { Z: 0, C: 0, N: 0, V: 0 };
+    this.cycles = 0; this.steps = 0; this.halted = false; this.error = ''; this.out = []; this.input = []; this.inPos = 0; this.beeps = [];
+    this.px = 0; this.py = 0; this.vram.fill(0); this.hist = []; this.last = null;
+  }
+  load(bin, input) { this.mem.fill(0); this.reset(bin); this.input = (input || []).slice(); }
+  /* jeden rozkaz; zwraca opis tego, co się stało (do animacji i wyjaśnień) */
+  step() {
+    if (this.halted) return null;
+    const m = this.mem, at = this.pc, code = m[at], op = OPS[code];
+    const undo = { pc: at, r: this.r.slice(), f: Object.assign({}, this.f), sp: this.sp, cycles: this.cycles, mem: [], vram: [], out: this.out.length, inPos: this.inPos, px: this.px, py: this.py, beeps: this.beeps.length };
+    const ev = { at, op, line: -1, reads: [], writes: [], flags: null, alu: null, bus: [] };
+    if (!op) { this.halted = true; this.error = `Pod adresem ${at} nie ma rozkazu (bajt ${code})|There is no instruction at address ${at} (byte ${code})`; return ev; }
+    const b1 = m[(at + 1) & 255], b2 = m[(at + 2) & 255], ra = b1 >> 2 & 3, rb = b1 & 3, R = this.r;
+    let next = (at + op.size) & 255;
+    const setReg = (i, v) => { R[i] = v & 255; ev.writes.push(REGS[i]); };
+    const poke = (a, v) => { undo.mem.push([a, m[a]]); m[a] = v & 255; ev.writes.push('M' + a); ev.bus.push(['mem', a]); };
+    const peek = a => { ev.reads.push('M' + a); ev.bus.push(['mem', a]); return m[a]; };
+    const alu = (kind, a, b) => {
+      let r, C = 0, V = 0;
+      if (kind === 'ADD') { r = a + b; C = r > 255 ? 1 : 0; V = (~(a ^ b) & (a ^ r) & 0x80) ? 1 : 0; }
+      else if (kind === 'SUB') { r = a - b; C = r < 0 ? 1 : 0; V = ((a ^ b) & (a ^ r) & 0x80) ? 1 : 0; }
+      else if (kind === 'AND') r = a & b; else if (kind === 'OR') r = a | b; else if (kind === 'XOR') r = a ^ b; else if (kind === 'NOT') r = ~a;
+      else if (kind === 'SHL') { r = a << 1; C = a >> 7 & 1; } else if (kind === 'SHR') { r = a >> 1; C = a & 1; }
+      r &= 255; const before = Object.assign({}, this.f);
+      this.f = { Z: r === 0 ? 1 : 0, C, N: r >> 7, V }; ev.alu = { kind, a, b, r, raw: kind === 'ADD' ? a + b : kind === 'SUB' ? a - b : null }; ev.flags = { before, after: Object.assign({}, this.f) }; return r;
+    };
+    const jump = c => { if (c) next = b1; ev.jump = { taken: !!c, to: b1 }; };
+    switch (op.m) {
+      case 'NOP': break;
+      case 'HLT': this.halted = true; next = at; break;
+      case 'MOV': setReg(ra, R[rb]); ev.reads.push(REGS[rb]); break;
+      case 'LDI': setReg(ra, b2); break;
+      case 'LD': setReg(ra, op.f === 'rm' ? peek(b2) : (ev.reads.push(REGS[rb]), peek(R[rb]))); break;
+      case 'ST': ev.reads.push(REGS[ra]); if (op.f === 'mr') poke(b2, R[ra]); else { ev.reads.push(REGS[rb]); poke(R[rb], R[ra]); } break;
+      case 'ADD': case 'SUB': case 'AND': case 'OR': case 'XOR': { const v = op.f === 'rr' ? (ev.reads.push(REGS[rb]), R[rb]) : b2; ev.reads.push(REGS[ra]); setReg(ra, alu(op.m, R[ra], v)); break; }
+      case 'CMP': { const v = op.f === 'rr' ? (ev.reads.push(REGS[rb]), R[rb]) : b2; ev.reads.push(REGS[ra]); alu('SUB', R[ra], v); ev.cmp = true; break; }
+      case 'INC': case 'DEC': { ev.reads.push(REGS[ra]); const c = this.f.C; setReg(ra, alu(op.m === 'INC' ? 'ADD' : 'SUB', R[ra], 1)); this.f.C = c; ev.flags.after.C = c; break; }
+      case 'NOT': case 'SHL': case 'SHR': ev.reads.push(REGS[ra]); setReg(ra, alu(op.m, R[ra], 0)); break;
+      case 'JMP': jump(1); break; case 'JZ': jump(this.f.Z); break; case 'JNZ': jump(!this.f.Z); break;
+      case 'JC': jump(this.f.C); break; case 'JNC': jump(!this.f.C); break; case 'JN': jump(this.f.N); break;
+      case 'IN': { const p = b2; let v = 0; if (p === 0) { v = this.inPos < this.input.length ? this.input[this.inPos++] : 0; } else if (p === 2) v = this.px; else if (p === 3) v = this.py; setReg(ra, v); ev.port = p; break; }
+      case 'OUT': { const p = b2, v = R[ra]; ev.reads.push(REGS[ra]); ev.port = p;
+        if (p === 1) this.beeps.push(v); else if (p === 2) this.px = v & 31; else if (p === 3) this.py = v & 31;
+        else if (p === 4) { const i = this.py * 32 + this.px; undo.vram.push([i, this.vram[i]]); this.vram[i] = v & 15; ev.pixel = i; }
+        else if (p === 5) this.out.push(v); break; }
+      case 'PUSH': ev.reads.push(REGS[ra]); poke(this.sp, R[ra]); this.sp = (this.sp - 1) & 255; break;
+      case 'POP': this.sp = (this.sp + 1) & 255; setReg(ra, peek(this.sp)); break;
+      case 'CALL': poke(this.sp, next); this.sp = (this.sp - 1) & 255; next = b1; ev.jump = { taken: true, to: b1 }; break;
+      case 'RET': this.sp = (this.sp + 1) & 255; next = peek(this.sp); ev.jump = { taken: true, to: next }; break;
+    }
+    this.pc = next; this.cycles += op.c; this.steps++; this.hist.push(undo); if (this.hist.length > 5000) this.hist.shift(); this.last = ev; return ev;
+  }
+  /* krok wstecz: cofamy zapamiętaną różnicę, bez kopiowania całej pamięci */
+  back() {
+    const u = this.hist.pop(); if (!u) return false;
+    for (let k = u.mem.length - 1; k >= 0; k--) this.mem[u.mem[k][0]] = u.mem[k][1];
+    for (let k = u.vram.length - 1; k >= 0; k--) this.vram[u.vram[k][0]] = u.vram[k][1];
+    this.pc = u.pc; this.r = u.r; this.f = u.f; this.sp = u.sp; this.cycles = u.cycles; this.out.length = u.out; this.inPos = u.inPos; this.px = u.px; this.py = u.py; this.beeps.length = u.beeps;
+    this.halted = false; this.error = ''; this.steps--; this.last = null; return true;
+  }
+  run(limit = 100000) { let n = 0; while (!this.halted && n++ < limit) this.step(); return !this.halted ? 'limit' : this.error ? 'error' : 'halt'; }
+}
+KC.Machine = Machine;
+
+/* liczba w czterech postaciach */
+KC.fmt = (v, mode) => mode === 'bin' ? v.toString(2).padStart(8, '0').replace(/^(\d{4})/, '$1 ') : mode === 'hex' ? '$' + v.toString(16).toUpperCase().padStart(2, '0') : mode === 'u2' ? String(v > 127 ? v - 256 : v) : String(v);
+
+/* dlaczego flagi są takie, jakie są – zdanie dla ucznia */
+KC.why = ev => {
+  if (!ev || !ev.alu) return '';
+  const { kind, a, b, r, raw } = ev.alu, f = ev.flags.after, s = (v) => v > 127 ? v - 256 : v, out = [];
+  if (kind === 'ADD' && ev.op.m !== 'INC') out.push(`${a} + ${b} = ${raw}` + (f.C ? `, a to nie mieści się w 8 bitach, więc zostaje ${r} i C=1|, which does not fit in 8 bits, so ${r} remains and C=1` : '|'));
+  else if (kind === 'SUB' && !['DEC'].includes(ev.op.m)) out.push(`${a} − ${b} = ${raw}` + (f.C ? `: trzeba było pożyczyć, więc C=1 i zostaje ${r}|: a borrow was needed, so C=1 and ${r} remains` : '|'));
+  if (f.Z) out.push('Wynik to zero, więc Z=1|The result is zero, so Z=1');
+  if (f.N) out.push(`Najstarszy bit to 1, więc N=1 (w U2 to ${s(r)})|The top bit is 1, so N=1 (in two’s complement that is ${s(r)})`);
+  if (f.V) out.push(`V=1: w U2 wyszło ${s(a)} ${kind === 'ADD' ? '+' : '−'} ${s(b)} = ${s(r)}, czyli znak się „przekręcił”|V=1: in two’s complement ${s(a)} ${kind === 'ADD' ? '+' : '−'} ${s(b)} gave ${s(r)}, so the sign wrapped around`);
+  if ((kind === 'SHL' || kind === 'SHR') && f.C) out.push('Wypadający bit 1 trafił do C|The bit that fell out was 1, so it went to C');
+  return out;
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+  <script>
+/* KapiSimCPU – zadania. Sprawdzamy zachowanie programu (wejście → wyjście, ekran), nigdy jego tekst. */
+(function (root) {
+'use strict';
+const KC = root.KC;
+KC.SECTIONS = ['Pierwsze rozkazy|First instructions', 'Flagi i liczby|Flags and numbers', 'Pętle|Loops', 'Pamięć i stos|Memory and the stack', 'Ekran|The screen'];
+const rnd = (n, lo, hi, seed) => { let s = seed; return Array.from({ length: n }, () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return lo + s % (hi - lo + 1); }); };
+const io = (f, sets) => sets.map(i => ({ in: i, out: [].concat(f(...i)) }));
+const px = (x, y) => y * 32 + x;
+/* par – progi na 3★: [rozkazy, cykle]; 2★ dostaje się za samo rozwiązanie mieszczące się w 1,5× progu */
+KC.TASKS = [
+  { id: 'hello', s: 0, title: 'Pierwsza liczba|The first number', goal: 'Wyślij liczbę 7 na wyświetlacz (port 5).|Send the number 7 to the display (port 5).',
+    tests: [{ in: [], out: [7] }], par: [3, 5], hint: 'LDI wpisuje liczbę do rejestru, OUT 5, A wysyła ją na wyświetlacz.|LDI puts a number in a register; OUT 5, A sends it to the display.',
+    solution: 'LDI A, 7\nOUT 5, A\nHLT' },
+  { id: 'sum2', s: 0, title: 'Kalkulator|Calculator', goal: 'Wczytaj dwie liczby z portu 0 i wyślij ich sumę.|Read two numbers from port 0 and output their sum.',
+    tests: io((a, b) => (a + b) & 255, [[2, 3], [10, 20], [100, 27]]), par: [5, 10], hint: 'IN A, 0 wczytuje kolejną liczbę.|IN A, 0 reads the next number.',
+    solution: 'IN A, 0\nIN B, 0\nADD A, B\nOUT 5, A\nHLT' },
+  { id: 'diff', s: 0, title: 'Kto ma więcej?|Who has more?', goal: 'Wczytaj a i b. Wyślij a − b, a potem b − a.|Read a and b. Output a − b, then b − a.',
+    tests: io((a, b) => [(a - b) & 255, (b - a) & 255], [[9, 4], [4, 9], [50, 50]]), par: [9, 17], hint: 'SUB zmienia pierwszy rejestr. Zrób kopię przez MOV.|SUB changes the first register. Make a copy with MOV.',
+    solution: 'IN A, 0\nIN B, 0\nMOV C, A\nSUB A, B\nOUT 5, A\nSUB B, C\nOUT 5, B\nHLT' },
+  { id: 'carry', s: 1, title: 'Czy się zmieści?|Will it fit?', goal: 'Wczytaj dwie liczby. Wyślij 1, jeśli ich suma nie mieści się w bajcie, w przeciwnym razie 0.|Read two numbers. Output 1 if their sum does not fit in a byte, otherwise 0.',
+    tests: io((a, b) => a + b > 255 ? 1 : 0, [[200, 100], [100, 100], [255, 1], [128, 127]]), par: [8, 14], hint: 'Po ADD flaga C mówi, czy było przeniesienie. JC skacze, gdy C=1.|After ADD the C flag tells you whether there was a carry. JC jumps when C=1.',
+    solution: 'IN A, 0\nIN B, 0\nLDI C, 0\nADD A, B\nJNC no\nINC C\nno: OUT 5, C\nHLT' },
+  { id: 'neg', s: 1, title: 'Minus w U2|Minus in two’s complement', goal: 'Wczytaj liczbę i wyślij liczbę przeciwną w kodzie U2.|Read a number and output its negative in two’s complement.',
+    tests: io(a => (-a) & 255, [[1], [5], [0], [128], [200]]), par: [5, 8], hint: 'W U2: odwróć bity i dodaj 1.|In two’s complement: flip the bits and add 1.',
+    solution: 'IN A, 0\nNOT A\nINC A\nOUT 5, A\nHLT' },
+  { id: 'times10', s: 1, title: 'Razy 10 bez mnożenia|Times 10 without multiplying', goal: 'Wczytaj liczbę 0–25 i wyślij ją razy 10.|Read a number 0–25 and output it times 10.',
+    tests: io(a => a * 10, [[0], [1], [7], [25]]), par: [8, 12], hint: '10a = 8a + 2a. SHL mnoży przez 2.|10a = 8a + 2a. SHL multiplies by 2.',
+    solution: 'IN A, 0\nSHL A\nMOV B, A\nSHL A\nSHL A\nADD A, B\nOUT 5, A\nHLT' },
+  { id: 'odd', s: 1, title: 'Parzysta czy nie?|Even or odd?', goal: 'Dla każdej z 4 liczb wyślij 1, gdy jest nieparzysta, i 0, gdy parzysta.|For each of 4 numbers output 1 if it is odd and 0 if it is even.',
+    tests: [{ in: [3, 8, 255, 0], out: [1, 0, 1, 0] }, { in: [12, 13, 14, 15], out: [0, 1, 0, 1] }], par: [8, 40], hint: 'Liczba jest nieparzysta, gdy jej najmłodszy bit to 1. Pomoże AND A, 1.|A number is odd when its lowest bit is 1. AND A, 1 helps.',
+    solution: 'LDI C, 4\nl: IN A, 0\nAND A, 1\nOUT 5, A\nDEC C\nJNZ l\nHLT' },
+  { id: 'countdown', s: 2, title: 'Odliczanie|Countdown', goal: 'Wczytaj n (1–20) i wyślij n, n−1, …, 1.|Read n (1–20) and output n, n−1, …, 1.',
+    tests: io(n => Array.from({ length: n }, (_, i) => n - i), [[3], [1], [10]]), par: [5, 50], hint: 'DEC ustawia Z=1, gdy dojdzie do zera.|DEC sets Z=1 when it reaches zero.',
+    solution: 'IN A, 0\nl: OUT 5, A\nDEC A\nJNZ l\nHLT' },
+  { id: 'gauss', s: 2, title: 'Mały Gauss|Little Gauss', goal: 'Wczytaj n (1–22) i wyślij 1 + 2 + … + n.|Read n (1–22) and output 1 + 2 + … + n.',
+    tests: io(n => n * (n + 1) / 2, [[1], [4], [10], [22]]), par: [7, 100], hint: 'Jeden rejestr liczy w dół, drugi zbiera sumę.|One register counts down, another collects the sum.',
+    solution: 'IN C, 0\nLDI A, 0\nl: ADD A, C\nDEC C\nJNZ l\nOUT 5, A\nHLT' },
+  { id: 'mul', s: 2, title: 'Mnożenie bez MUL|Multiplying without MUL', goal: 'Wczytaj a i b (wynik < 256) i wyślij a · b.|Read a and b (product < 256) and output a · b.',
+    tests: io((a, b) => a * b, [[3, 4], [0, 9], [9, 0], [15, 17], [1, 1]]), par: [10, 80], hint: 'Dodawaj a tyle razy, ile wynosi b. Uważaj na b = 0.|Add a to itself b times. Watch out for b = 0.',
+    solution: 'IN A, 0\nIN B, 0\nLDI C, 0\nCMP B, 0\nJZ e\nl: ADD C, A\nDEC B\nJNZ l\ne: OUT 5, C\nHLT' },
+  { id: 'max', s: 2, title: 'Największa|The largest', goal: 'Wczytuj liczby, aż trafisz na 0. Wyślij największą.|Read numbers until you meet 0. Output the largest one.',
+    tests: [{ in: [3, 9, 2, 0], out: [9] }, { in: [200, 7, 255, 1, 0], out: [255] }, { in: [5, 0], out: [5] }], par: [10, 60], hint: 'CMP A, B i JC: gdy A < B, flaga C będzie 1.|CMP A, B and JC: when A < B the C flag is 1.',
+    solution: 'LDI A, 0\nl: IN B, 0\nCMP B, 0\nJZ e\nCMP A, B\nJNC l\nMOV A, B\nJMP l\ne: OUT 5, A\nHLT' },
+  { id: 'reverse', s: 3, title: 'Na wspak|Backwards', goal: 'Wczytuj liczby do 0, a potem wyślij je w odwrotnej kolejności (bez zera).|Read numbers until 0, then output them in reverse order (without the zero).',
+    tests: [{ in: [1, 2, 3, 0], out: [3, 2, 1] }, { in: [9, 0], out: [9] }, { in: [5, 4, 3, 2, 1, 0], out: [1, 2, 3, 4, 5] }], par: [14, 130], hint: 'Stos oddaje rzeczy w odwrotnej kolejności. Policz, ile położyłeś.|A stack gives things back in reverse order. Count how many you pushed.',
+    solution: 'LDI C, 0\nl: IN A, 0\nCMP A, 0\nJZ o\nPUSH A\nINC C\nJMP l\no: CMP C, 0\nJZ e\nPOP A\nOUT 5, A\nDEC C\nJMP o\ne: HLT' },
+  { id: 'table', s: 3, title: 'Suma tablicy|Sum of an array', goal: 'Pod adresami 200–204 leży 5 liczb. Wyślij ich sumę.|Addresses 200–204 hold 5 numbers. Output their sum.',
+    tests: [[1, 2, 3, 4, 5], [10, 20, 30, 40, 50], [0, 0, 0, 0, 255]].map(d => ({ in: [], mem: { 200: d }, out: [d.reduce((a, b) => a + b, 0) & 255] })), par: [10, 70], hint: 'LD A, [C] czyta spod adresu, który jest w C. Zwiększaj C w pętli.|LD A, [C] reads from the address held in C. Increase C in a loop.',
+    solution: 'LDI C, 200\nLDI D, 5\nLDI B, 0\nl: LD A, [C]\nADD B, A\nINC C\nDEC D\nJNZ l\nOUT 5, B\nHLT' },
+  { id: 'sub', s: 3, title: 'Podprogram|A subroutine', goal: 'Wczytaj 3 liczby i wyślij kwadrat każdej (wyniki < 256). Napisz mnożenie raz i wołaj je przez CALL.|Read 3 numbers and output the square of each (results < 256). Write multiplication once and use CALL.',
+    tests: io((a, b, c) => [a * a, b * b, c * c], [[2, 3, 4], [0, 1, 15]]), par: [16, 400], hint: 'Podprogram kończy się RET. Używane rejestry odłóż na stos.|A subroutine ends with RET. Save the registers it uses on the stack.',
+    solution: 'LDI D, 3\nl: IN A, 0\nCALL sq\nOUT 5, B\nDEC D\nJNZ l\nHLT\nsq: LDI B, 0\nMOV C, A\nCMP C, 0\nJZ r\nm: ADD B, A\nDEC C\nJNZ m\nr: RET' },
+  { id: 'dot', s: 4, title: 'Jeden piksel|One pixel', goal: 'Zapal na pomarańczowo (kolor 3) piksel w samym środku ekranu: x=16, y=16.|Light the pixel in the middle of the screen orange (colour 3): x=16, y=16.',
+    tests: [{ in: [], screen: v => v[px(16, 16)] === 3 && v.reduce((a, b) => a + (b ? 1 : 0), 0) === 1 }], par: [7, 12], hint: 'Port 2 to X, port 3 to Y, a port 4 zapala piksel kolorem.|Port 2 is X, port 3 is Y, and port 4 lights the pixel with a colour.',
+    solution: 'LDI A, 16\nOUT 2, A\nOUT 3, A\nLDI A, 3\nOUT 4, A\nHLT' },
+  { id: 'line', s: 4, title: 'Horyzont|The horizon', goal: 'Narysuj zieloną (kolor 5) poziomą linię przez cały ekran w wierszu y=24.|Draw a green (colour 5) horizontal line across the whole screen at row y=24.',
+    tests: [{ in: [], screen: v => { for (let x = 0; x < 32; x++) if (v[px(x, 24)] !== 5) return false; return v.reduce((a, b) => a + (b ? 1 : 0), 0) === 32; } }], par: [10, 200], hint: 'Ustaw Y raz, a potem zmieniaj X w pętli od 0 do 31.|Set Y once, then change X in a loop from 0 to 31.',
+    solution: 'LDI A, 24\nOUT 3, A\nLDI B, 5\nLDI C, 0\nl: OUT 2, C\nOUT 4, B\nINC C\nCMP C, 32\nJNZ l\nHLT' },
+  { id: 'diag', s: 4, title: 'Po skosie|Diagonal', goal: 'Narysuj przekątną z lewego górnego rogu do prawego dolnego dowolnym kolorem.|Draw the diagonal from the top left to the bottom right in any colour.',
+    tests: [{ in: [], screen: v => { for (let i = 0; i < 32; i++) if (!v[px(i, i)]) return false; return v.reduce((a, b) => a + (b ? 1 : 0), 0) === 32; } }], par: [9, 200], hint: 'Na przekątnej x = y.|On the diagonal x = y.',
+    solution: 'LDI B, 7\nLDI C, 0\nl: OUT 2, C\nOUT 3, C\nOUT 4, B\nINC C\nCMP C, 32\nJNZ l\nHLT' },
+  { id: 'fill', s: 4, title: 'Prostokąt|A rectangle', goal: 'Zamaluj prostokąt 8 × 4 kolorem 11 (brązowy), lewy górny róg w (4, 20). Reszta ekranu ma zostać czarna.|Fill an 8 × 4 rectangle with colour 11 (brown), top left corner at (4, 20). Leave the rest of the screen black.',
+    tests: [{ in: [], screen: v => { let n = 0; for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const inR = x >= 4 && x < 12 && y >= 20 && y < 24; if (inR && v[px(x, y)] !== 11) return false; if (v[px(x, y)]) n++; } return n === 32; } }], par: [16, 400], hint: 'Dwie pętle, jedna w drugiej: wiersze i kolumny.|Two loops, one inside the other: rows and columns.',
+    solution: 'LDI B, 11\nLDI D, 20\nr: OUT 3, D\nLDI C, 4\nk: OUT 2, C\nOUT 4, B\nINC C\nCMP C, 12\nJNZ k\nINC D\nCMP D, 24\nJNZ r\nHLT' }
+];
+
+/* uruchamia program na wszystkich testach zadania; zwraca wynik i najgorszą liczbę cykli */
+KC.check = (T, src) => {
+  const p = KC.assemble(src); if (!p.ok) return { pass: false, why: 'Program ma błędy|The program has errors', errors: p.errors };
+  let cycles = 0;
+  for (const [k, t] of T.tests.entries()) {
+    const m = new KC.Machine(); m.load(p.bin, t.in); if (t.mem) for (const a in t.mem) t.mem[a].forEach((v, i) => { m.mem[+a + i] = v; });
+    const end = m.run(20000); cycles = Math.max(cycles, m.cycles);
+    if (end === 'limit') return { pass: false, test: k, why: 'Program nie dochodzi do HLT (może pętla bez końca?)|The program never reaches HLT (an endless loop?)', m };
+    if (end === 'error') return { pass: false, test: k, why: m.error, m };
+    if (t.out && (m.out.length !== t.out.length || m.out.some((v, i) => v !== t.out[i]))) return { pass: false, test: k, why: `Dla wejścia [${t.in.join(', ')}] oczekiwano [${t.out.join(', ')}], a wyszło [${m.out.join(', ')}]|For input [${t.in.join(', ')}] expected [${t.out.join(', ')}] but got [${m.out.join(', ')}]`, m };
+    if (t.screen && !t.screen(m.vram)) return { pass: false, test: k, why: 'Obrazek na ekranie jest inny niż w zadaniu|The picture on the screen is not what the task asks for', m };
+  }
+  return { pass: true, count: p.count, cycles, bytes: p.size };
+};
+KC.stars = (T, r) => !r.pass ? 0 : r.count <= T.par[0] && r.cycles <= T.par[1] ? 3 : r.count <= T.par[0] * 1.5 || r.cycles <= T.par[1] * 1.5 ? 2 : 1;
+
+/* program startowy w piaskownicy: kapibara z odcinków (y, x, długość, kolor) */
+KC.demo = en => {
+  const cap = ['.........ee', '..bbbbbbbbbb', '.bbbbbbbbkbbb', 'bbbbbbbbbbbbk', 'bbbbbbbbbbbbb', 'bbbbbbbbbbb', '.dd.....dd'], C = { b: 11, e: 12, k: 15, d: 12 }, rows = [];
+  cap.forEach((r, y) => { for (const m of r.matchAll(/([a-z])\1*/g)) rows.push([y + 14, m.index + 9, m[0].length, C[m[1]]]); });
+  rows.push([21, 0, 32, 5], [22, 0, 32, 6], [4, 24, 4, 4], [5, 23, 6, 4], [6, 23, 6, 4], [7, 24, 4, 4]);
+  const c = (a, b) => '; ' + (en ? b : a);
+  return `${c('KapiTron-8 rysuje kapibarę.', 'KapiTron-8 draws a capybara.')}
+${c('Dane to odcinki: y, x, długość, kolor. 255 kończy.', 'Data: segments y, x, length, colour. 255 ends.')}
+        LDI C, pic
+next:   LD A, [C]
+        CMP A, 255
+        JZ end
+        OUT 3, A     ${c('wiersz Y', 'row Y')}
+        INC C
+        LD A, [C]    ${c('początek X', 'start X')}
+        INC C
+        LD B, [C]    ${c('długość', 'length')}
+        INC C
+        LD D, [C]    ${c('kolor', 'colour')}
+        INC C
+dot:    OUT 2, A
+        OUT 4, D     ${c('piksel się zapala', 'the pixel lights up')}
+        INC A
+        DEC B
+        JNZ dot
+        JMP next
+end:    HLT
+pic:
+` + rows.map(r => '        DB ' + r.join(', ')).join('\n') + '\n        DB 255\n';
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+  <script>
+/* KapiSimCPU – interfejs. © 2026 CappySoft.pl, licencja MIT */
+(function () {
+'use strict';
+const KC = window.KC, $ = id => document.getElementById(id), R = KC.REGS;
+let store = { lang: 'pl', sound: true, src: null, input: '', best: {}, work: {} };
+try { const s = JSON.parse(localStorage.getItem('kapisimcpu')); if (s && typeof s === 'object') for (const k in store) if (s[k] != null && (store[k] === null || typeof s[k] === typeof store[k])) store[k] = s[k]; } catch (e) { /* uszkodzony zapis: zaczynamy od nowa */ }
+const save = () => { try { localStorage.setItem('kapisimcpu', JSON.stringify(store)); } catch (e) { /* tryb prywatny */ } };
+const en = () => store.lang === 'en', L = s => { const i = s.indexOf('|'); return i < 0 ? s : en() ? s.slice(i + 1) : s.slice(0, i); };
+const h = (t, a, ...kids) => { const e = document.createElement(t); for (const k in a || {}) if (a[k] != null && a[k] !== false) k.startsWith('on') ? e.addEventListener(k.slice(2), a[k]) : e.setAttribute(k, a[k]); e.append(...kids.flat(Infinity).filter(x => x != null && x !== false)); return e; };
+const btn = (txt, fn, a) => h('button', Object.assign({ type: 'button', onclick: fn }, a), L(txt));
+let tt; const toast = m => { const e = $('toast'); e.textContent = L(m); e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 3200); };
+
+const m = new KC.Machine(), S = { view: 'lab', task: null, prog: null, playing: false, hz: 2, mode: 'dec', sel: 'A', bp: new Set(), by: {}, busy: false, acc: 0, dirty: true, beeps: 0, verdict: null, big: false };
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const inputs = () => (store.input.match(/-?\d+/g) || []).map(x => +x & 255).slice(0, 200);
+
+/* ---------- program ---------- */
+const src = () => S.task ? (store.work[S.task.id] ?? '') : store.src ?? KC.demo(en());
+const reload = () => {
+  S.playing = false; S.busy = false; S.run = (S.run || 0) + 1; S.prog = KC.assemble(src()); S.by = {}; S.beeps = 0; lit([], []);
+  const t = S.task && S.task.tests[0]; m.load(S.prog.ok ? S.prog.bin : new Uint8Array(256), t ? t.in : inputs());
+  if (t && t.mem) for (const a in t.mem) t.mem[a].forEach((v, i) => { m.mem[+a + i] = v; });
+  S.dirty = true; S.msg = null; paintCode(); why();
+};
+const edit = v => { if (S.task) store.work[S.task.id] = v; else store.src = v; S.verdict = null; save(); reload(); taskCard(); };
+
+/* ---------- edytor ---------- */
+const MN = new Set(KC.OPS.map(o => o.m).concat('DB', 'ORG', 'EQU')), esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+const paintLine = s => { const c = s.search(/;/), body = c < 0 ? s : s.slice(0, c); return body.split(/("[^"]*"|\w+:?|\$[0-9a-fA-F]+)/).map(t => MN.has(t.toUpperCase()) ? `<span class="k">${t}</span>` : /^[A-D]$/i.test(t) ? `<span class="r">${t}</span>` : /^(\$|\d|")/.test(t) ? `<span class="n">${esc(t)}</span>` : /^\w+:?$/.test(t) ? `<span class="l">${t}</span>` : esc(t)).join('') + (c < 0 ? '' : `<span class="c">${esc(s.slice(c))}</span>`); };
+const nowLine = () => S.prog && S.prog.ok ? S.prog.lineOf[m.pc] : -1;
+const paintCode = () => {
+  const ta = $('src'); if (!ta) return; const lines = ta.value.split('\n'), bad = new Map((S.prog ? S.prog.errors : []).map(e => [e.line, e.msg]));
+  $('hl').innerHTML = lines.map((l, i) => `<div class="${bad.has(i) ? 'er' : ''}">${paintLine(l) || ' '}</div>`).join('');
+  $('gut').replaceChildren(...lines.map((_, i) => h('button', { type: 'button', tabindex: -1, class: (S.bp.has(i) ? 'bp ' : '') + (bad.has(i) ? 'er' : ''), title: L('Punkt przerwania|Breakpoint'), onclick: () => { S.bp.has(i) ? S.bp.delete(i) : S.bp.add(i); paintCode(); markLine(); } }, String(i + 1))));
+  scrollSync(); markLine(); tip();
+};
+const scrollSync = () => { const t = $('src'); $('hl').scrollTop = $('gut').scrollTop = t.scrollTop; $('hl').scrollLeft = t.scrollLeft; };
+const markLine = () => { const n = nowLine(), k = $('hl').children; for (let i = 0; i < k.length; i++) k[i].classList.toggle('now', i === n); if (n >= 0 && document.activeElement !== $('src')) { const t = $('src'), y = n * 21; if (y < t.scrollTop || y > t.scrollTop + t.clientHeight - 50) { t.scrollTop = Math.max(0, y - 120); scrollSync(); } } };
+const tip = () => {
+  const e = $('tip'), ta = $('src'), er = S.prog && S.prog.errors[0]; if (!e) return;
+  if (er) { e.className = 'err'; e.textContent = `${L('Linia|Line')} ${er.line + 1}: ${L(er.msg)}`; return; }
+  const line = ta.value.slice(0, ta.selectionStart).split('\n').length - 1, w = (ta.value.split('\n')[line] || '').replace(/;.*/, '').replace(/^\s*\w+:/, '').trim().split(/\s/)[0].toUpperCase(), o = KC.OPS.filter(q => q.m === w); e.className = 'dim';
+  e.textContent = o.length ? `${o.map(q => KC.form(q, en())).join('  /  ')} – ${L(o[0].info)} (${o.map(q => q.c).join('/')} ${L('cykl.|cyc.')})` : `${S.prog.count} ${L('rozkazów|instructions')}, ${S.prog.size} ${L('z 256 bajtów|of 256 bytes')}`;
+};
+const codePane = () => {
+  const ta = h('textarea', { id: 'src', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', wrap: 'off', 'aria-label': L('Program w asemblerze|Assembly program') }); ta.value = src(); let tm;
+  ta.addEventListener('input', () => { if (S.task) store.work[S.task.id] = ta.value; else store.src = ta.value; $('hl').innerHTML = ta.value.split('\n').map(l => `<div>${paintLine(l) || ' '}</div>`).join(''); scrollSync(); clearTimeout(tm); S.playing = false; tm = setTimeout(() => edit(ta.value), 250); });
+  ta.addEventListener('scroll', scrollSync); ta.addEventListener('click', tip); ta.addEventListener('keyup', tip);
+  $('code').replaceChildren(h('div', { id: 'task' }), h('div', { class: 'ed' }, h('div', { id: 'gut', class: 'gut' }), h('div', { class: 'pad' }, h('pre', { id: 'hl', 'aria-hidden': 'true' }), ta)), h('p', { id: 'tip', class: 'dim' }),
+    S.task ? '' : h('label', { class: 'dim' }, L('Dane wejściowe dla portu 0, po przecinku|Input for port 0, comma separated'), h('input', { class: 'in', style: 'width:100%;cursor:text', value: store.input, placeholder: '3, 4, 5', oninput: e => { store.input = e.target.value.slice(0, 1000); save(); reload(); } })),
+    S.task ? '' : h('div', { class: 'row' }, btn('Kapibara|Capybara', () => { store.src = null; save(); codePane(); }), btn('Zapisz|Save', saveFile), btn('Otwórz|Open', openFile), btn('Kopiuj link|Copy link', copyLink)));
+  taskCard(); reload();
+};
+
+/* ---------- schemat ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const CH = { PC: [20, 24, 120, 58], IR: [20, 128, 120, 58], CU: [20, 232, 120, 58], M: [480, 24, 140, 162], A: [200, 128, 104, 52], B: [200, 190, 104, 52], C: [200, 252, 104, 52], D: [200, 314, 104, 52], ALU: [350, 250, 104, 74], F: [350, 352, 104, 52], IO: [480, 250, 140, 74], SP: [20, 336, 120, 58] };
+const TR = { addr: 'M140 44H480', data: 'M480 66H170V150H140', dec: 'M80 186V232', ctl: 'M140 262H186V104H327', reg: 'M304 154H327V340H304M304 216H327M304 278H327', load: 'M480 104H327V154', op: 'M327 278H350', res: 'M402 250V216H327', flg: 'M402 324V352', io: 'M327 230H466V286H480', stk: 'M140 364H170V84H480' };
+const boardPane = () => {
+  const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 640 420'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', L('Schemat procesora KapiTron-8|KapiTron-8 block diagram'));
+  const names = { PC: 'PC', IR: L('IR – rozkaz|IR – instr.'), CU: L('Sterowanie|Control'), M: L('Pamięć|Memory'), ALU: 'ALU', F: 'Z C N V', IO: L('Porty|Ports'), SP: L('SP – stos|SP – stack') };
+  s.innerHTML = Object.entries(TR).map(([k, d]) => `<path class="tr" id="t_${k}" d="${d}"/>`).join('') + Object.entries(CH).map(([k, [x, y, w, hh]]) => `<g class="chip" id="c_${k}" data-k="${k}"><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="4"/><text class="nm" x="${x + 9}" y="${y + 17}">${esc(names[k] || k)}</text><text class="v" id="v_${k}" x="${x + w / 2}" y="${y + (hh > 100 ? 96 : hh > 60 ? 50 : 42)}" text-anchor="middle"></text></g>`).join('');
+  s.addEventListener('click', e => { const g = e.target.closest('.chip'); if (!g) return; const k = g.dataset.k; if (R.includes(k) || k === 'PC' || k === 'SP') { S.sel = k; S.dirty = true; } });
+  const sp = h('select', { 'aria-label': L('Zegar|Clock'), onchange: e => { S.hz = +e.target.value; S.acc = 0; } }, [[1, '1 Hz'], [2, '2 Hz'], [5, '5 Hz'], [20, '20 Hz'], [200, '200 Hz'], [1000, '1 kHz'], [20000, '20 kHz']].map(([v, t]) => h('option', { value: v, selected: v === S.hz ? '' : null }, t)));
+  const md = h('select', { 'aria-label': L('Zapis liczb|Number format'), onchange: e => { S.mode = e.target.value; S.dirty = true; } }, [['dec', 'DEC'], ['bin', 'BIN'], ['hex', 'HEX'], ['u2', L('U2|Signed')]].map(([v, t]) => h('option', { value: v, selected: v === S.mode ? '' : null }, t)));
+  $('board').replaceChildren(h('div', { class: 'pcb' }, s), h('div', { class: 'keys' }, h('button', { type: 'button', id: 'play', class: 'go', onclick: play }), btn('Krok wstecz|Step back', back, { id: 'back' }), btn('Krok|Step', () => { S.playing = false; step(true); }, { id: 'step' }), btn('Od nowa|Reset', reload), sp, md, h('span', { id: 'cyc', class: 'dim' })), h('div', { id: 'why', class: 'card why', 'aria-live': 'off' }), h('div', { id: 'lens', class: 'card' }));
+};
+const lit = (tr, ch) => { document.querySelectorAll('.tr.on,.chip.on').forEach(e => e.classList.remove('on')); tr.forEach(t => $('t_' + t) && $('t_' + t).classList.add('on')); ch.forEach(c => $('c_' + c) && $('c_' + c).classList.add('on')); };
+const execPath = ev => {
+  const t = [], c = new Set(), mn = ev.op ? ev.op.m : ''; ev.reads.concat(ev.writes).forEach(x => c.add(x[0] === 'M' ? 'M' : x));
+  if (ev.alu) { t.push('reg', 'op', 'flg'); c.add('ALU').add('F'); if (!ev.cmp) t.push('res'); } else if (mn === 'MOV') t.push('reg');
+  if (mn === 'LDI') t.push('ctl', 'load'); if (mn === 'LD' || mn === 'ST') t.push('load', 'addr'); if (mn === 'IN' || mn === 'OUT') { t.push('io', 'reg'); c.add('IO'); }
+  if (['PUSH', 'POP', 'CALL', 'RET'].includes(mn)) { t.push('stk'); c.add('SP'); } if (ev.jump) { c.add('PC'); if (mn[0] === 'J' && mn !== 'JMP') c.add('F'); } return [t, [...c]];
+};
+/* zdanie o ostatnim rozkazie, z powodem każdej ustawionej flagi */
+const why = () => {
+  const e = $('why'); if (!e) return; const ev = m.last, ps = [];
+  if (S.phase) { ps.push(h('h3', null, L(S.phase === 1 ? '1. Pobierz|1. Fetch' : '2. Dekoduj|2. Decode')), h('p', null, L(S.phase === 1 ? `PC wskazuje adres ${m.pc}. Bajt spod tego adresu jedzie szyną do IR.|PC points at address ${m.pc}. The byte there travels to IR.` : 'Układ sterowania rozpoznaje rozkaz i otwiera właściwe drogi.|The control unit recognises the instruction and opens the right paths.'))); }
+  else if (ev && ev.op) {
+    ps.push(h('h3', null, L('3. Wykonaj: |3. Execute: ') + ev.op.m), h('p', null, L(ev.op.info))); const w = KC.why(ev); if (w) w.forEach(x => ps.push(h('p', null, L(x) + '.')));
+    if (ev.jump) ps.push(h('p', null, L(ev.jump.taken ? `Skok pod adres ${ev.jump.to}.|Jump to address ${ev.jump.to}.` : 'Warunek nie jest spełniony, więc program idzie dalej.|The condition is false, so the program goes on.')));
+  } else ps.push(h('p', { class: 'dim' }, L('Naciśnij „Krok”, a zobaczysz, którędy płyną bity i dlaczego zmieniają się flagi.|Press “Step” to see where the bits travel and why the flags change.')));
+  if (m.error) ps.push(h('p', { class: 'err' }, L(m.error))); else if (m.halted) ps.push(h('p', { class: 'good' }, L(`Koniec programu: ${m.steps} rozkazów, ${m.cycles} cykli.|Program finished: ${m.steps} instructions, ${m.cycles} cycles.`))); e.replaceChildren(...ps);
+};
+
+/* ---------- prawa kolumna ---------- */
+let cells = [];
+const rightPane = () => {
+  const c = h('canvas', { id: 'scr', width: 32, height: 32, tabindex: 0, 'aria-label': L('Ekran 32 na 32 piksele. Klawisze trafiają do portu 0.|32 by 32 pixel screen. Keys go to port 0.') });
+  c.addEventListener('keydown', e => { if (S.task || e.ctrlKey || e.metaKey || e.key === 'Tab') return; const k = { ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Enter: 13 }[e.key] || (e.key.length === 1 ? e.key.charCodeAt(0) & 255 : 0); if (k) { e.preventDefault(); e.stopPropagation(); m.input.push(k); } });
+  cells = Array.from({ length: 256 }, (_, i) => h('i', { 'data-a': i })); const g = h('div', { class: 'mem', onclick: e => { const a = e.target.dataset.a; if (a != null) { S.sel = 'M' + a; S.dirty = true; } } }, cells);
+  $('right').replaceChildren(c, h('div', { class: 'card' }, h('h3', null, L('Wyświetlacz (port 5)|Display (port 5)')), h('div', { id: 'out', class: 'out' })), h('div', { class: 'card' }, h('h3', null, L('Pamięć: 256 bajtów|Memory: 256 bytes')), g));
+};
+const draw = () => {
+  S.dirty = false; if (S.view !== 'lab') return; const f = v => KC.fmt(v, S.mode), T = (k, v) => { const e = $('v_' + k); e.textContent = v; e.style.fontSize = v.length > 8 ? '14px' : ''; };
+  R.forEach((r, i) => T(r, f(m.r[i]))); T('PC', f(m.pc)); T('SP', f(m.sp)); const op = m.last && m.last.op; T('IR', op ? op.m : '–'); T('CU', m.halted ? 'STOP' : S.phase ? ['', '1', '2'][S.phase] : op ? '3' : '–');
+  T('M', S.phase === 1 ? '[' + m.pc + ']' : m.last && m.last.bus.length ? '[' + m.last.bus[0][1] + ']' : '256 B'); T('ALU', m.last && m.last.alu ? m.last.alu.kind : '–'); T('F', ['Z', 'C', 'N', 'V'].map(k => m.f[k]).join(' ')); T('IO', m.last && m.last.port != null ? 'port ' + m.last.port : '–');
+  document.querySelectorAll('.chip').forEach(g => g.classList.toggle('sel', g.dataset.k === S.sel));
+  const hit = m.last ? m.last.bus.map(b => b[1]) : []; for (let i = 0; i < 256; i++) { const t = m.mem[i].toString(16).toUpperCase().padStart(2, '0'), c = cells[i], k = (m.mem[i] ? 'x ' : '') + (i === m.pc ? 'pc ' : '') + (i === m.sp ? 'sp ' : '') + (hit.includes(i) ? 'hit ' : '') + (S.sel === 'M' + i ? 'sel' : ''); if (c.textContent !== t) c.textContent = t; if (c.className !== k) c.className = k; }
+  const x = $('scr').getContext('2d'), im = x.createImageData(32, 32); for (let i = 0; i < 1024; i++) { const p = parseInt(KC.PALETTE[m.vram[i]].slice(1), 16); im.data[i * 4] = p >> 16; im.data[i * 4 + 1] = p >> 8 & 255; im.data[i * 4 + 2] = p & 255; im.data[i * 4 + 3] = 255; } x.putImageData(im, 0, 0);
+  $('out').textContent = m.out.slice(-40).map(f).join('  ') || ' '; $('cyc').textContent = `${m.cycles} ${L('cykli|cycles')}`; $('play').textContent = L(S.playing ? 'Pauza|Pause' : 'Uruchom|Run'); $('back').disabled = !m.hist.length || S.busy; $('step').disabled = m.halted || !S.prog.ok; $('play').disabled = !S.prog.ok;
+  const a = S.sel[0] === 'M' ? +S.sel.slice(1) : -1, v = a >= 0 ? m.mem[a] : S.sel === 'PC' ? m.pc : S.sel === 'SP' ? m.sp : m.r[R.indexOf(S.sel)], by = S.by[S.sel];
+  $('lens').replaceChildren(h('h3', null, L('Pod lupą: |Under the lens: ') + (a >= 0 ? L('adres |address ') + a : S.sel)), h('dl', null, [['DEC', 'dec'], ['BIN', 'bin'], ['HEX', 'hex'], [L('U2|Signed'), 'u2']].map(([n, k]) => [h('dt', null, n), h('dd', null, KC.fmt(v, k))])), h('p', { class: 'dim' }, by != null ? L(`Ostatnio zmieniony w linii ${by + 1}.|Last changed on line ${by + 1}.`) : L('Kliknij rejestr albo bajt pamięci.|Click a register or a memory byte.')));
+  markLine();
+};
+
+/* ---------- wykonanie ---------- */
+let ac; const beep = v => { if (!store.sound) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = 80 + v * 6; g.gain.setValueAtTime(0.06, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.13); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.14); } catch (e) { /* brak dźwięku */ } };
+const exec = () => { const line = S.prog.lineOf[m.pc], ev = m.step(); if (!ev) return null; ev.writes.forEach(w => { S.by[w] = line; }); S.dirty = true; if (m.beeps.length > S.beeps) beep(m.beeps[m.beeps.length - 1]); S.beeps = m.beeps.length; if (m.halted) S.playing = false; return ev; };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const step = async slow => {
+  if (S.busy || m.halted || !S.prog.ok) return; const id = S.run;
+  if (slow) { S.busy = true; const d = S.playing ? 300 / S.hz : 240; S.phase = 1; lit(['addr', 'data'], ['PC', 'M', 'IR']); why(); S.dirty = true; await wait(d); if (id === S.run) { S.phase = 2; lit(['dec'], ['IR', 'CU']); why(); S.dirty = true; await wait(d); } S.phase = 0; if (id !== S.run) return; S.busy = false; }
+  const ev = exec(); if (ev) lit(...execPath(ev)); why();
+};
+const back = () => { if (S.busy) return; S.playing = false; if (m.back()) { S.beeps = m.beeps.length; lit([], []); why(); S.dirty = true; } };
+const play = () => { if (!S.prog.ok) return; if (!S.playing && m.halted) reload(); S.playing = !S.playing; S.acc = S.playing ? 1 : 0; S.skip = true; S.dirty = true; };
+let t0 = 0; const frame = t => {
+  const dt = Math.min(0.5, (t - t0) / 1000); t0 = t;
+  if (S.playing && S.busy) S.acc = Math.min(1, S.acc + dt * S.hz); /* zegar tyka też w trakcie animacji */
+  else if (S.playing && S.view === 'lab') {
+    S.acc += dt * S.hz; let n = Math.floor(S.acc), did = null; S.acc -= n;
+    while (n-- > 0 && S.playing) { const l = S.prog.lineOf[m.pc]; if (!S.skip && S.bp.has(l) && S.prog.starts.has(m.pc)) { S.playing = false; S.dirty = true; toast(`Punkt przerwania w linii ${l + 1}|Breakpoint on line ${l + 1}`); break; } S.skip = false; if (S.hz <= 2) { step(true); break; } did = exec(); if (!did) break; }
+    if (did && (S.hz <= 20 || !S.playing)) { lit(...execPath(did)); why(); } else if (did) lit([], []);
+  }
+  if (S.dirty) draw(); requestAnimationFrame(frame);
+};
+
+/* ---------- zadania ---------- */
+const stars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+const openTask = T => { S.task = T; S.verdict = null; S.bp.clear(); if (store.work[T.id] == null) store.work[T.id] = '; ' + L(T.title) + '\n\n        HLT\n'; show('lab'); };
+const check = () => {
+  const T = S.task, r = KC.check(T, src()); S.verdict = r; if (r.pass) { r.stars = KC.stars(T, r); const b = store.best[T.id] || {}; store.best[T.id] = { stars: Math.max(b.stars || 0, r.stars), count: Math.min(b.count || 1e9, r.count), cycles: Math.min(b.cycles || 1e9, r.cycles), bytes: Math.min(b.bytes || 1e9, r.bytes) }; save(); } taskCard();
+};
+const taskCard = () => {
+  const e = $('task'), T = S.task; if (!e) return; if (!T) return e.replaceChildren(); const v = S.verdict, b = store.best[T.id], next = KC.TASKS[KC.TASKS.indexOf(T) + 1];
+  e.replaceChildren(h('div', { class: 'card' }, h('div', { class: 'row' }, btn('Wszystkie zadania|All tasks', () => show('tasks')), btn('Zamknij zadanie|Leave task', () => { S.task = null; show('lab'); })), h('h2', null, L(T.title)), h('p', null, L(T.goal)), T.tests[0].in.length ? h('p', { class: 'dim' }, L('Przykład: |Example: ') + `${T.tests[0].in.join(', ')} → ${T.tests[0].out.join(', ')}`) : '',
+    h('p', { class: 'dim' }, L(`3★: najwyżej ${T.par[0]} rozkazów i ${T.par[1]} cykli|3★: at most ${T.par[0]} instructions and ${T.par[1]} cycles`)), h('div', { class: 'row' }, btn('Sprawdź|Check', check, { class: 'go' }), h('details', null, h('summary', null, L('Podpowiedź|Hint')), L(T.hint))),
+    v && h('p', { class: v.pass ? 'good' : 'err', role: 'status' }, v.pass ? `${stars(v.stars)}  ${v.count} ${L('rozkazów|instructions')}, ${v.cycles} ${L('cykli|cycles')}, ${v.bytes} B` : L(v.why)), b && h('p', { class: 'dim' }, L('Rekordy: |Records: ') + `${b.count} / ${b.cycles} / ${b.bytes} B`), v && v.pass && next && btn('Następne zadanie|Next task', () => openTask(next), { class: 'go' })));
+};
+const pages = {
+  tasks: () => [h('div', null, h('h2', null, L('Zadania|Tasks')), h('p', { class: 'dim' }, L('Liczy się to, co program robi. Krótszy i szybszy kod daje więcej gwiazdek.|What counts is what the program does. Shorter, faster code earns more stars.'))), ...KC.SECTIONS.map((s, i) => h('section', null, h('h3', null, L(s)), h('div', { class: 'grid' }, KC.TASKS.filter(t => t.s === i).map(t => h('button', { type: 'button', onclick: () => openTask(t) }, h('b', null, `${KC.TASKS.indexOf(t) + 1}. ${L(t.title)}`), h('span', { class: 'dim' }, L(t.goal)), h('span', { class: 'st', 'aria-label': `${(store.best[t.id] || {}).stars || 0} / 3` }, stars((store.best[t.id] || {}).stars || 0)))))))],
+  ops: () => [h('h2', null, L('Rozkazy KapiTrona-8|KapiTron-8 instructions')), h('table', null, h('tbody', null, KC.OPS.map(o => h('tr', null, h('td', null, KC.form(o, en())), h('td', null, L(o.info)), h('td', null, `${o.c} ${L('cykl.|cyc.')}`))))), h('h3', null, L('Porty|Ports')), h('table', null, h('tbody', null, Object.entries(KC.PORTS).map(([k, v]) => h('tr', null, h('td', null, k), h('td', null, L(v)))))),
+    h('h3', null, L('Kolory|Colours')), h('div', { class: 'row' }, KC.PALETTE.map((c, i) => h('span', { style: `background:${c};border:1px solid #7f90b8;padding:4px 9px;color:${[1, 3, 4, 5, 7, 10, 12, 14].includes(i) ? '#000' : '#fff'}` }, String(i)))),
+    h('p', { class: 'dim' }, L('r – rejestr A, B, C lub D. n – liczba: 12, 0b1100, 0x0C albo \'k\'. DB wpisuje dane, ORG zmienia adres, EQU nazywa liczbę, średnik zaczyna komentarz.|r – register A, B, C or D. n – number: 12, 0b1100, 0x0C or \'k\'. DB stores data, ORG changes the address, EQU names a number, a semicolon starts a comment.')), h('p', { class: 'dim' }, L('Klawisze poza edytorem: spacja – uruchom lub pauza, kropka – krok, przecinek – krok wstecz, R – od nowa.|Keys outside the editor: space – run or pause, full stop – step, comma – step back, R – reset.'))]
+};
+const show = v => {
+  S.view = v; S.playing = false; $('lab').hidden = v !== 'lab'; $('page').hidden = v === 'lab'; if (v === 'lab') codePane(); else $('page').replaceChildren(...pages[v]()); nav(); scrollTo(0, 0);
+};
+const nav = () => {
+  $('nav').replaceChildren(...[['lab', 'Warsztat|Workshop'], ['tasks', 'Zadania|Tasks'], ['ops', 'Rozkazy|Instructions']].map(([v, t]) => btn(t, () => show(v), { 'aria-current': S.view === v ? 'page' : null })));
+  $('tools').replaceChildren(btn('Tablica|Projector', () => { S.big = !S.big; document.body.classList.toggle('big', S.big); nav(); }, { 'aria-pressed': S.big }), btn(store.sound ? 'Dźwięk: tak|Sound: on' : 'Dźwięk: nie|Sound: off', () => { store.sound = !store.sound; save(); nav(); }), h('button', { type: 'button', lang: en() ? 'pl' : 'en', onclick: () => { store.lang = en() ? 'pl' : 'en'; save(); start(); } }, en() ? 'Polski' : 'English'));
+};
+
+/* ---------- plik i link (dane z zewnątrz: tylko teksty o ograniczonej długości) ---------- */
+const accept = o => { if (!o || o.app !== 'KapiSimCPU' || typeof o.src !== 'string' || o.src.length > 20000) throw 0; S.task = null; store.src = o.src; store.input = typeof o.input === 'string' ? o.input.slice(0, 1000) : ''; save(); show('lab'); toast('Program wczytany|Program loaded'); };
+const pack = () => JSON.stringify({ app: 'KapiSimCPU', version: 1, src: src(), input: store.input });
+const saveFile = () => { const a = h('a', { href: URL.createObjectURL(new Blob([pack()], { type: 'application/json' })), download: 'program.kapicpu' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+const openFile = () => { const i = h('input', { type: 'file', accept: '.kapicpu,.json' }); i.onchange = async () => { try { if (i.files[0].size > 1e5) throw 0; accept(JSON.parse(await i.files[0].text())); } catch (e) { toast('To nie jest plik KapiSimCPU|This is not a KapiSimCPU file'); } }; i.click(); };
+const copyLink = async () => { const b = btoa(String.fromCharCode(...new TextEncoder().encode(pack()))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), u = location.href.split('#')[0] + '#p=' + b; try { await navigator.clipboard.writeText(u); toast('Link skopiowany|Link copied'); } catch (e) { prompt(L('Skopiuj link:|Copy the link:'), u); } };
+const fromHash = () => { const q = /^#p=([\w-]{1,60000})$/.exec(location.hash); if (!q) return; try { accept(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(q[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))))); } catch (e) { toast('Ten link jest uszkodzony|This link is damaged'); } history.replaceState(null, '', location.pathname + location.search); };
+
+const start = () => {
+  document.documentElement.lang = store.lang; document.title = L('KapiSimCPU – zobacz, jak procesor wykonuje program|KapiSimCPU – watch a processor run your program'); $('note').textContent = L('Uproszczony procesor do nauki. Wszystko zostaje w Twojej przeglądarce.|A simplified processor for learning. Everything stays in your browser.'); boardPane(); rightPane(); show(S.view);
+};
+document.addEventListener('keydown', e => { if (S.view !== 'lab' || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT|SUMMARY/.test(e.target.tagName) || (e.key === ' ' && e.target.tagName === 'BUTTON')) return; const f = { ' ': play, '.': () => { S.playing = false; step(true); }, ',': back, r: reload, R: reload }[e.key]; if (f) { e.preventDefault(); f(); } });
+const lg = $('logo').getContext('2d'); ['.........ee', '..bbbbbbbbbb', '.bbbbbbbbkbbb', 'bbbbbbbbbbbbk', 'bbbbbbbbbbbbb', 'bbbbbbbbbbb', '.dd.....dd'].forEach((r, y) => [...r].forEach((c, x) => { if (c !== '.') { lg.fillStyle = { b: '#b98a5e', e: '#8a5a3b', d: '#8a5a3b', k: '#101a33' }[c]; lg.fillRect(x + 1, y + 1, 1, 1); } }));
+KC.app = { S, m, store, show, openTask, reload };
+start(); fromHash(); addEventListener('hashchange', fromHash); requestAnimationFrame(frame);
+})();
+
+</script>
+</body>
+</html>
