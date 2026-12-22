@@ -1,5 +1,7 @@
 # KapiSimCPU
 
+🌐 **Opis, zrzuty ekranu i wskazówki dla nauczycieli:** [KapiSimCPU na CappySoft.pl](https://cappysoft.pl/2026/12/22/kapisimcpu/)
+
 **Symulator prostego 8-bitowego komputera KapiTron-8.** Piszesz program w asemblerze i oglądasz krok po kroku, jak procesor pobiera, dekoduje i wykonuje rozkazy. Działa w przeglądarce, bez instalacji, konta i internetu, po polsku i po angielsku. Dla liceum, technikum i kół informatycznych.
 
 **Uruchom:** [app.cappysoft.pl/KapiSimCPU](https://app.cappysoft.pl/KapiSimCPU/) albo otwórz `index.html` lub jednoplikową wersję `dist/KapiSimCPU.html`.
