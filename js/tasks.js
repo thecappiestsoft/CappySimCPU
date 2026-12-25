@@ -1,4 +1,4 @@
-/* KapiSimCPU – zadania. Sprawdzamy zachowanie programu (wejście → wyjście, ekran), nigdy jego tekst. */
+/* CappySimCPU – zadania. Sprawdzamy zachowanie programu (wejście → wyjście, ekran), nigdy jego tekst. */
 (function (root) {
 'use strict';
 const KC = root.KC;
@@ -86,7 +86,7 @@ KC.demo = en => {
   cap.forEach((r, y) => { for (const m of r.matchAll(/([a-z])\1*/g)) rows.push([y + 14, m.index + 9, m[0].length, C[m[1]]]); });
   rows.push([21, 0, 32, 5], [22, 0, 32, 6], [4, 24, 4, 4], [5, 23, 6, 4], [6, 23, 6, 4], [7, 24, 4, 4]);
   const c = (a, b) => '; ' + (en ? b : a);
-  return `${c('KapiTron-8 rysuje kapibarę.', 'KapiTron-8 draws a capybara.')}
+  return `${c('CappyTron-8 rysuje kapibarę.', 'CappyTron-8 draws a capybara.')}
 ${c('Dane to odcinki: y, x, długość, kolor. 255 kończy.', 'Data: segments y, x, length, colour. 255 ends.')}
         LDI C, pic
 next:   LD A, [C]

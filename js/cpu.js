@@ -1,4 +1,4 @@
-/* KapiSimCPU – procesor KapiTron-8 i jego asembler. Działa w przeglądarce i w Node (testy). © 2026 CappySoft.pl, licencja MIT */
+/* CappySimCPU – procesor CappyTron-8 i jego asembler. Działa w przeglądarce i w Node (testy). © 2026 CappySoft.pl, licencja MIT */
 (function (root) {
 'use strict';
 const KC = root.KC = root.KC || {};

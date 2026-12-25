@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>KapiSimCPU – zobacz, jak procesor wykonuje program</title>
-  <meta name="description" content="KapiSimCPU – symulator prostego 8-bitowego komputera w przeglądarce: asembler, rejestry, flagi, pamięć i ekran krok po kroku, z zadaniami. Za darmo, bez konta. © 2026 CappySoft.pl">
+  <title>CappySimCPU – zobacz, jak procesor wykonuje program</title>
+  <meta name="description" content="CappySimCPU – symulator prostego 8-bitowego komputera w przeglądarce: asembler, rejestry, flagi, pamięć i ekran krok po kroku, z zadaniami. Za darmo, bez konta. © 2026 CappySoft.pl">
   <meta name="theme-color" content="#101a33">
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHBhdGggZmlsbD0iI2UzYTIzYyIgZD0iTTggMWgydjMwSDh6TTE1IDFoMnYzMGgtMnpNMjIgMWgydjMwaC0yek0xIDhoMzB2Mkgxek0xIDE1aDMwdjJIMXpNMSAyMmgzMHYySDF6Ii8+PHJlY3QgeD0iNCIgeT0iNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iMyIgZmlsbD0iIzEwMWEzMyIvPjxwYXRoIGZpbGw9IiNiOThhNWUiIGQ9Ik03IDE0aDExdi0yaDJ2MWg0djVoLTN2NGgtMnYtMmgtN3YyaC0ydi0ySDd6Ii8+PHBhdGggZmlsbD0iIzEwMWEzMyIgZD0iTTIxIDE0aDF2MWgtMXoiLz48L3N2Zz4K" type="image/svg+xml">
   <style>
@@ -50,7 +50,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 </style>
 </head>
 <body>
-  <header class="top"><h1><canvas id="logo" width="15" height="9" aria-hidden="true"></canvas>Kapi<b>SimCPU</b></h1><nav id="nav"></nav><div id="tools"></div></header>
+  <header class="top"><h1><canvas id="logo" width="15" height="9" aria-hidden="true"></canvas>Cappy<b>SimCPU</b></h1><nav id="nav"></nav><div id="tools"></div></header>
   <main id="lab" class="lab">
     <section class="code" id="code"></section>
     <section class="board" id="board"></section>
@@ -60,7 +60,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
   <footer><span id="note"></span><span>© 2026 <a href="https://cappysoft.pl" target="_blank" rel="noopener">CappySoft.pl</a></span></footer>
   <div id="toast" role="status" aria-live="polite"></div>
   <script>
-/* KapiSimCPU – procesor KapiTron-8 i jego asembler. Działa w przeglądarce i w Node (testy). © 2026 CappySoft.pl, licencja MIT */
+/* CappySimCPU – procesor CappyTron-8 i jego asembler. Działa w przeglądarce i w Node (testy). © 2026 CappySoft.pl, licencja MIT */
 (function (root) {
 'use strict';
 const KC = root.KC = root.KC || {};
@@ -257,7 +257,7 @@ KC.why = ev => {
 
 </script>
   <script>
-/* KapiSimCPU – zadania. Sprawdzamy zachowanie programu (wejście → wyjście, ekran), nigdy jego tekst. */
+/* CappySimCPU – zadania. Sprawdzamy zachowanie programu (wejście → wyjście, ekran), nigdy jego tekst. */
 (function (root) {
 'use strict';
 const KC = root.KC;
@@ -345,7 +345,7 @@ KC.demo = en => {
   cap.forEach((r, y) => { for (const m of r.matchAll(/([a-z])\1*/g)) rows.push([y + 14, m.index + 9, m[0].length, C[m[1]]]); });
   rows.push([21, 0, 32, 5], [22, 0, 32, 6], [4, 24, 4, 4], [5, 23, 6, 4], [6, 23, 6, 4], [7, 24, 4, 4]);
   const c = (a, b) => '; ' + (en ? b : a);
-  return `${c('KapiTron-8 rysuje kapibarę.', 'KapiTron-8 draws a capybara.')}
+  return `${c('CappyTron-8 rysuje kapibarę.', 'CappyTron-8 draws a capybara.')}
 ${c('Dane to odcinki: y, x, długość, kolor. 255 kończy.', 'Data: segments y, x, length, colour. 255 ends.')}
         LDI C, pic
 next:   LD A, [C]
@@ -373,7 +373,7 @@ pic:
 
 </script>
   <script>
-/* KapiSimCPU – interfejs. © 2026 CappySoft.pl, licencja MIT */
+/* CappySimCPU – interfejs. © 2026 CappySoft.pl, licencja MIT */
 (function () {
 'use strict';
 const KC = window.KC, $ = id => document.getElementById(id), R = KC.REGS;
@@ -432,7 +432,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const CH = { PC: [20, 24, 120, 58], IR: [20, 128, 120, 58], CU: [20, 232, 120, 58], M: [480, 24, 140, 162], A: [200, 128, 104, 52], B: [200, 190, 104, 52], C: [200, 252, 104, 52], D: [200, 314, 104, 52], ALU: [350, 250, 104, 74], F: [350, 352, 104, 52], IO: [480, 250, 140, 74], SP: [20, 336, 120, 58] };
 const TR = { addr: 'M140 44H480', data: 'M480 66H170V150H140', dec: 'M80 186V232', ctl: 'M140 262H186V104H327', reg: 'M304 154H327V340H304M304 216H327M304 278H327', load: 'M480 104H327V154', op: 'M327 278H350', res: 'M402 250V216H327', flg: 'M402 324V352', io: 'M327 230H466V286H480', stk: 'M140 364H170V84H480' };
 const boardPane = () => {
-  const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 640 420'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', L('Schemat procesora KapiTron-8|KapiTron-8 block diagram'));
+  const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 640 420'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', L('Schemat procesora CappyTron-8|CappyTron-8 block diagram'));
   const names = { PC: 'PC', IR: L('IR – rozkaz|IR – instr.'), CU: L('Sterowanie|Control'), M: L('Pamięć|Memory'), ALU: 'ALU', F: 'Z C N V', IO: L('Porty|Ports'), SP: L('SP – stos|SP – stack') };
   s.innerHTML = Object.entries(TR).map(([k, d]) => `<path class="tr" id="t_${k}" d="${d}"/>`).join('') + Object.entries(CH).map(([k, [x, y, w, hh]]) => `<g class="chip" id="c_${k}" data-k="${k}"><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="4"/><text class="nm" x="${x + 9}" y="${y + 17}">${esc(names[k] || k)}</text><text class="v" id="v_${k}" x="${x + w / 2}" y="${y + (hh > 100 ? 96 : hh > 60 ? 50 : 42)}" text-anchor="middle"></text></g>`).join('');
   s.addEventListener('click', e => { const g = e.target.closest('.chip'); if (!g) return; const k = g.dataset.k; if (R.includes(k) || k === 'PC' || k === 'SP') { S.sel = k; S.dirty = true; } });
@@ -515,7 +515,7 @@ const taskCard = () => {
 };
 const pages = {
   tasks: () => [h('div', null, h('h2', null, L('Zadania|Tasks')), h('p', { class: 'dim' }, L('Liczy się to, co program robi. Krótszy i szybszy kod daje więcej gwiazdek.|What counts is what the program does. Shorter, faster code earns more stars.'))), ...KC.SECTIONS.map((s, i) => h('section', null, h('h3', null, L(s)), h('div', { class: 'grid' }, KC.TASKS.filter(t => t.s === i).map(t => h('button', { type: 'button', onclick: () => openTask(t) }, h('b', null, `${KC.TASKS.indexOf(t) + 1}. ${L(t.title)}`), h('span', { class: 'dim' }, L(t.goal)), h('span', { class: 'st', 'aria-label': `${(store.best[t.id] || {}).stars || 0} / 3` }, stars((store.best[t.id] || {}).stars || 0)))))))],
-  ops: () => [h('h2', null, L('Rozkazy KapiTrona-8|KapiTron-8 instructions')), h('table', null, h('tbody', null, KC.OPS.map(o => h('tr', null, h('td', null, KC.form(o, en())), h('td', null, L(o.info)), h('td', null, `${o.c} ${L('cykl.|cyc.')}`))))), h('h3', null, L('Porty|Ports')), h('table', null, h('tbody', null, Object.entries(KC.PORTS).map(([k, v]) => h('tr', null, h('td', null, k), h('td', null, L(v)))))),
+  ops: () => [h('h2', null, L('Rozkazy CappyTrona-8|CappyTron-8 instructions')), h('table', null, h('tbody', null, KC.OPS.map(o => h('tr', null, h('td', null, KC.form(o, en())), h('td', null, L(o.info)), h('td', null, `${o.c} ${L('cykl.|cyc.')}`))))), h('h3', null, L('Porty|Ports')), h('table', null, h('tbody', null, Object.entries(KC.PORTS).map(([k, v]) => h('tr', null, h('td', null, k), h('td', null, L(v)))))),
     h('h3', null, L('Kolory|Colours')), h('div', { class: 'row' }, KC.PALETTE.map((c, i) => h('span', { style: `background:${c};border:1px solid #7f90b8;padding:4px 9px;color:${[1, 3, 4, 5, 7, 10, 12, 14].includes(i) ? '#000' : '#fff'}` }, String(i)))),
     h('p', { class: 'dim' }, L('r – rejestr A, B, C lub D. n – liczba: 12, 0b1100, 0x0C albo \'k\'. DB wpisuje dane, ORG zmienia adres, EQU nazywa liczbę, średnik zaczyna komentarz.|r – register A, B, C or D. n – number: 12, 0b1100, 0x0C or \'k\'. DB stores data, ORG changes the address, EQU names a number, a semicolon starts a comment.')), h('p', { class: 'dim' }, L('Klawisze poza edytorem: spacja – uruchom lub pauza, kropka – krok, przecinek – krok wstecz, R – od nowa.|Keys outside the editor: space – run or pause, full stop – step, comma – step back, R – reset.'))]
 };
@@ -530,13 +530,13 @@ const nav = () => {
 /* ---------- plik i link (dane z zewnątrz: tylko teksty o ograniczonej długości) ---------- */
 const accept = o => { if (!o || o.app !== 'KapiSimCPU' || typeof o.src !== 'string' || o.src.length > 20000) throw 0; S.task = null; store.src = o.src; store.input = typeof o.input === 'string' ? o.input.slice(0, 1000) : ''; save(); show('lab'); toast('Program wczytany|Program loaded'); };
 const pack = () => JSON.stringify({ app: 'KapiSimCPU', version: 1, src: src(), input: store.input });
-const saveFile = () => { const a = h('a', { href: URL.createObjectURL(new Blob([pack()], { type: 'application/json' })), download: 'program.kapicpu' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
-const openFile = () => { const i = h('input', { type: 'file', accept: '.kapicpu,.json' }); i.onchange = async () => { try { if (i.files[0].size > 1e5) throw 0; accept(JSON.parse(await i.files[0].text())); } catch (e) { toast('To nie jest plik KapiSimCPU|This is not a KapiSimCPU file'); } }; i.click(); };
+const saveFile = () => { const a = h('a', { href: URL.createObjectURL(new Blob([pack()], { type: 'application/json' })), download: 'program.cappycpu' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+const openFile = () => { const i = h('input', { type: 'file', accept: '.cappycpu,.kapicpu,.json' }); i.onchange = async () => { try { if (i.files[0].size > 1e5) throw 0; accept(JSON.parse(await i.files[0].text())); } catch (e) { toast('To nie jest plik CappySimCPU|This is not a CappySimCPU file'); } }; i.click(); };
 const copyLink = async () => { const b = btoa(String.fromCharCode(...new TextEncoder().encode(pack()))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), u = location.href.split('#')[0] + '#p=' + b; try { await navigator.clipboard.writeText(u); toast('Link skopiowany|Link copied'); } catch (e) { prompt(L('Skopiuj link:|Copy the link:'), u); } };
 const fromHash = () => { const q = /^#p=([\w-]{1,60000})$/.exec(location.hash); if (!q) return; try { accept(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(q[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))))); } catch (e) { toast('Ten link jest uszkodzony|This link is damaged'); } history.replaceState(null, '', location.pathname + location.search); };
 
 const start = () => {
-  document.documentElement.lang = store.lang; document.title = L('KapiSimCPU – zobacz, jak procesor wykonuje program|KapiSimCPU – watch a processor run your program'); $('note').textContent = L('Uproszczony procesor do nauki. Wszystko zostaje w Twojej przeglądarce.|A simplified processor for learning. Everything stays in your browser.'); boardPane(); rightPane(); show(S.view);
+  document.documentElement.lang = store.lang; document.title = L('CappySimCPU – zobacz, jak procesor wykonuje program|CappySimCPU – watch a processor run your program'); $('note').textContent = L('Uproszczony procesor do nauki. Wszystko zostaje w Twojej przeglądarce.|A simplified processor for learning. Everything stays in your browser.'); boardPane(); rightPane(); show(S.view);
 };
 document.addEventListener('keydown', e => { if (S.view !== 'lab' || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT|SUMMARY/.test(e.target.tagName) || (e.key === ' ' && e.target.tagName === 'BUTTON')) return; const f = { ' ': play, '.': () => { S.playing = false; step(true); }, ',': back, r: reload, R: reload }[e.key]; if (f) { e.preventDefault(); f(); } });
 const lg = $('logo').getContext('2d'); ['.........ee', '..bbbbbbbbbb', '.bbbbbbbbkbbb', 'bbbbbbbbbbbbk', 'bbbbbbbbbbbbb', 'bbbbbbbbbbb', '.dd.....dd'].forEach((r, y) => [...r].forEach((c, x) => { if (c !== '.') { lg.fillStyle = { b: '#b98a5e', e: '#8a5a3b', d: '#8a5a3b', k: '#101a33' }[c]; lg.fillRect(x + 1, y + 1, 1, 1); } }));

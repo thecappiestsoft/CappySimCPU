@@ -1,10 +1,10 @@
-# KapiSimCPU
+# CappySimCPU
 
-🌐 **Opis, zrzuty ekranu i wskazówki dla nauczycieli:** [KapiSimCPU na CappySoft.pl](https://cappysoft.pl/2026/12/22/kapisimcpu/)
+🌐 **Opis, zrzuty ekranu i wskazówki dla nauczycieli:** [CappySimCPU na CappySoft.pl](https://cappysoft.pl/2026/12/22/kapisimcpu/)
 
-**Symulator prostego 8-bitowego komputera KapiTron-8.** Piszesz program w asemblerze i oglądasz krok po kroku, jak procesor pobiera, dekoduje i wykonuje rozkazy. Działa w przeglądarce, bez instalacji, konta i internetu, po polsku i po angielsku. Dla liceum, technikum i kół informatycznych.
+**Symulator prostego 8-bitowego komputera CappyTron-8.** Piszesz program w asemblerze i oglądasz krok po kroku, jak procesor pobiera, dekoduje i wykonuje rozkazy. Działa w przeglądarce, bez instalacji, konta i internetu, po polsku i po angielsku. Dla liceum, technikum i kół informatycznych.
 
-**Uruchom:** [app.cappysoft.pl/KapiSimCPU](https://app.cappysoft.pl/KapiSimCPU/) albo otwórz `index.html` lub jednoplikową wersję `dist/KapiSimCPU.html`.
+**Uruchom:** [app.cappysoft.pl/CappySimCPU](https://app.cappysoft.pl/CappySimCPU/) albo otwórz `index.html` lub jednoplikową wersję `dist/CappySimCPU.html`.
 
 ## Co jest w środku
 
@@ -14,12 +14,12 @@
 - **Liczby w czterech postaciach:** DEC, BIN, HEX i U2.
 - **Pamięć 256 bajtów i ekran 32 × 32** w 16 kolorach, klawiatura i piszczyk jako porty.
 - **18 zadań** w pięciu działach. Program ocenia się po działaniu, a gwiazdki zależą od liczby rozkazów i cykli.
-- **Zapis** do pliku `.kapicpu` i do linku. Nic nie trafia na serwer.
+- **Zapis** do pliku `.cappycpu` i do linku. Nic nie trafia na serwer.
 
 ## Dla programistów
 
 - `js/cpu.js` – procesor i asembler, `js/tasks.js` – zadania, `js/app.js` – interfejs
 - `node tools/test.js` – testy procesora i wzorcowych rozwiązań
-- `node tools/bundle.js` – buduje `dist/KapiSimCPU.html`
+- `node tools/bundle.js` – buduje `dist/CappySimCPU.html`
 
 To model uproszczony, nie prawdziwy układ. Licencja MIT. © 2026 [CappySoft.pl](https://cappysoft.pl)
