@@ -18,6 +18,8 @@ Błędy WCAG w axe przed i po poprawkach: 0 → 0. Liczone łącznie na wszystki
 - [x] Skróty jednoklawiszowe można wyłączyć na stronie „Rozkazy” (2.1.4)
 - [x] Krok, koniec, błędy i wynik zadania są ogłaszane (4.1.3)
 - [x] Ekran i schemat mają opis stanu (1.1.1, 4.1.2)
+- [x] Komórki pamięci mają co najmniej 24 px (2.5.8)
+- [x] Duże zmiany obrazu są pokazywane najwyżej 3 razy na sekundę (2.3.1)
 
 ## Do zrobienia
 
@@ -25,8 +27,7 @@ Błędy WCAG w axe przed i po poprawkach: 0 → 0. Liczone łącznie na wszystki
 
 ## Znane ograniczenia
 
-- Komórki pamięci są mniejsze niż 24 px. To samo robi pole z adresem.
-- Program napisany przez ucznia może szybko migać na ekranie (2.3.1). Aplikacja tego nie ogranicza.
+Brak znanych poza opisanymi wyżej.
 
 ## Zgłaszanie problemów
 
