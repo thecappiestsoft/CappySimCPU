@@ -4,10 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>CappySimCPU – zobacz, jak procesor wykonuje program</title>
+<link rel="canonical" href="https://app.cappysoft.pl/CappySimCPU/">
+<style>.cs-o{display:inline-block;margin-left:.75em;padding:4px 0;color:inherit;text-decoration:underline}html[lang|=en] .cs-o>[lang=pl],html:not([lang|=en]) .cs-o>[lang=en]{display:none}</style>
   <meta name="cappy-a11y" content="v1">
   <meta name="description" content="CappySimCPU – symulator prostego 8-bitowego komputera w przeglądarce: asembler, rejestry, flagi, pamięć i ekran krok po kroku, z zadaniami. Za darmo, bez konta. © 2026 CappySoft.pl">
   <meta name="theme-color" content="#101a33">
-  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHBhdGggZmlsbD0iI2UzYTIzYyIgZD0iTTggMWgydjMwSDh6TTE1IDFoMnYzMGgtMnpNMjIgMWgydjMwaC0yek0xIDhoMzB2Mkgxek0xIDE1aDMwdjJIMXpNMSAyMmgzMHYySDF6Ii8+PHJlY3QgeD0iNCIgeT0iNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iMyIgZmlsbD0iIzEwMWEzMyIvPjxwYXRoIGZpbGw9IiNiOThhNWUiIGQ9Ik03IDE0aDExdi0yaDJ2MWg0djVoLTN2NGgtMnYtMmgtN3YyaC0ydi0ySDd6Ii8+PHBhdGggZmlsbD0iIzEwMWEzMyIgZD0iTTIxIDE0aDF2MWgtMXoiLz48L3N2Zz4NCg==" type="image/svg+xml">
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHBhdGggZmlsbD0iI2UzYTIzYyIgZD0iTTggMWgydjMwSDh6TTE1IDFoMnYzMGgtMnpNMjIgMWgydjMwaC0yek0xIDhoMzB2Mkgxek0xIDE1aDMwdjJIMXpNMSAyMmgzMHYySDF6Ii8+PHJlY3QgeD0iNCIgeT0iNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iMyIgZmlsbD0iIzEwMWEzMyIvPjxwYXRoIGZpbGw9IiNiOThhNWUiIGQ9Ik03IDE0aDExdi0yaDJ2MWg0djVoLTN2NGgtMnYtMmgtN3YyaC0ydi0ySDd6Ii8+PHBhdGggZmlsbD0iIzEwMWEzMyIgZD0iTTIxIDE0aDF2MWgtMXoiLz48L3N2Zz4K" type="image/svg+xml">
   <style>
 :root{--bg:#0c1428;--pan:#141f3b;--pcb:#17305c;--line:#2c4478;--ink:#eaf0ff;--dim:#a3b3d6;--cu:#efb04a;--sig:#66e0e6;--ok:#8fd98a;--bad:#ff8f7d;--mono:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -100,7 +102,7 @@ main:focus { outline: none; }
     <section class="right" id="right"></section>
   </main>
   <main id="page" class="page" tabindex="-1" hidden></main>
-  <footer><span id="note"></span><span>© 2026 <a href="https://cappysoft.pl" target="_blank" rel="noopener">CappySoft.pl</a></span></footer>
+  <footer><span id="note"></span><span>© 2026 <a href="https://cappysoft.pl" target="_blank" rel="noopener">CappySoft.pl</a> <a class="cs-o" href="https://cappysoft.pl/2026/12/22/cappysimcpu/" target="_blank" rel="noopener"><span lang="pl">O aplikacji na CappySoft.pl</span><span lang="en">About this app on CappySoft.pl</span></a></span></footer>
   <div id="toast" role="status" aria-live="polite"></div>
   <script>
 /* CappySimCPU – procesor CappyTron-8 i jego asembler. Działa w przeglądarce i w Node (testy). © 2026 CappySoft.pl, licencja MIT */
